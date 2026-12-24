@@ -1,0 +1,13 @@
+{
+  "transport": "virtual",
+  "tests": [
+    {"name": "status_rate", "pass": true, "value": 50, "unit": "Hz", "note": "supervisor status frames"},
+    {"name": "arm", "pass": true, "value": 20, "unit": "ms", "note": "SAFE -> ARMED after reset and arm"},
+    {"name": "motion_grant", "pass": true, "value": 2000, "unit": "ms", "note": "drive and pedal hold after the 2 s start warning"},
+    {"name": "app_heartbeat_loss", "pass": true, "value": 100, "unit": "ms", "note": "budget 100 ms timeout + 20 ms status period + margin"},
+    {"name": "frozen_sequence", "pass": true, "value": 100, "unit": "ms", "note": "repeated seq treated as a hang"},
+    {"name": "corrupted_frames", "pass": true, "value": 100, "unit": "ms", "note": "CRC failures never refresh the heartbeat"},
+    {"name": "estop", "pass": true, "value": 20, "unit": "ms", "note": "e-stop to STOPPED with the cause bit"}
+  ],
+  "pass": true
+}

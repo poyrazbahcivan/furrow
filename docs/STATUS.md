@@ -21,7 +21,7 @@ Updated 2026-12-24. Furrow is **simulated and bench-designed**. Nothing has run 
 
 1. Lay out and order the main board; bench-test the stop chain (latch release time, switch test).
 2. Measure the D170: steering torque, lock-to-lock, pedal force, offsets.
-3. Hardware-in-the-loop bench: real firmware against the simulator over UART.
+3. Run the hardware-in-the-loop bench on the real supervisor (`furrow-hil --serial`, passes in virtual mode), then put the ESP32 firmware in the loop.
 4. First field runs at walking speed with the e-stop in hand; publish stop distances.
 5. Raise the CCF score from 55 to 65 for PL d.
 

@@ -162,17 +162,7 @@ void handleCommand(const char* body, char* resp, size_t cap) {
 }
 
 esp_err_t wsHandler(httpd_req_t* req) {
-  if (req->method == HTTP_GET) {  // handshake done: register the client for telemetry
-    const int fd = httpd_req_to_sockfd(req);
-    portENTER_CRITICAL(&g_fdMux);
-    for (int& f : g_wsFds)
-      if (f < 0) {
-        f = fd;
-        break;
-      }
-    portEXIT_CRITICAL(&g_fdMux);
-    return ESP_OK;
-  }
+  if (req->method == HTTP_GET) return ESP_OK;  // handshake only: telemetry starts after an authenticated subscribe
   httpd_ws_frame_t f = {};
   f.type = HTTPD_WS_TYPE_TEXT;
   if (httpd_ws_recv_frame(req, &f, 0) != ESP_OK || f.len == 0 || f.len > 512) return ESP_OK;
@@ -181,7 +171,27 @@ esp_err_t wsHandler(httpd_req_t* req) {
   if (httpd_ws_recv_frame(req, &f, f.len) != ESP_OK) return ESP_OK;
   body[f.len] = 0;
   char resp[160];
-  handleCommand(body, resp, sizeof resp);
+  char cmd[24], tok[40];
+  if (jsonField(body, "cmd", cmd, sizeof cmd) && !std::strcmp(cmd, "subscribe")) {
+    // Telemetry needs the token too: the yard map and the machine's position are not public.
+    if (jsonField(body, "token", tok, sizeof tok) && tokenEquals(tok, std::strlen(tok))) {
+      const int fd = httpd_req_to_sockfd(req);
+      bool added = false;
+      portENTER_CRITICAL(&g_fdMux);
+      for (int& s : g_wsFds) if (s == fd) added = true;
+      for (int& s : g_wsFds)
+        if (!added && s < 0) {
+          s = fd;
+          added = true;
+        }
+      portEXIT_CRITICAL(&g_fdMux);
+      std::snprintf(resp, sizeof resp, added ? "{\"ok\":true,\"cmd\":\"subscribe\"}" : "{\"ok\":false,\"error\":\"full\"}");
+    } else {
+      std::snprintf(resp, sizeof resp, "{\"ok\":false,\"error\":\"unauthorised\"}");
+    }
+  } else {
+    handleCommand(body, resp, sizeof resp);
+  }
   httpd_ws_frame_t r = {};
   r.type = HTTPD_WS_TYPE_TEXT;
   r.payload = reinterpret_cast<uint8_t*>(resp);

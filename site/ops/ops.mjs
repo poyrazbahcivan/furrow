@@ -214,7 +214,7 @@ function connectKit(host, token) {
   let ws;
   try { ws = new WebSocket(`ws://${host}/ws`); } catch (e) { setLink("Cannot open a connection from this page", "stop"); return; }
   kit.ws = ws;
-  ws.onopen = () => { setLink(`Connected to ${host}`, ""); log(`Connected to ${host}`); };
+  ws.onopen = () => { ws.send(JSON.stringify({ token, cmd: "subscribe" })); setLink(`Connected to ${host}`, ""); log(`Connected to ${host}`); };
   ws.onmessage = (ev) => {
     let m; try { m = JSON.parse(ev.data); } catch { return; }
     if (typeof m.t === "number" && "mode" in m) {
@@ -223,7 +223,7 @@ function connectKit(host, token) {
       if (!tl || Math.hypot(tl[0] - m.e, tl[1] - m.n) > 0.15) st.trail.push([m.e, m.n]);
       if (st.trail.length > 20000) st.trail.splice(0, 5000);
     } else if (m.ok === false) log(`Mower refused: ${m.error}`, "stop");
-    else if (m.ok && m.cmd) log(`Mower accepted: ${m.cmd}`);
+    else if (m.ok && m.cmd && m.cmd !== "subscribe") log(`Mower accepted: ${m.cmd}`);
   };
   ws.onclose = () => { if (st.kit === kit) setLink("Disconnected", "stop"); };
   ws.onerror = () => setLink(location.protocol === "https:" ? "Blocked: open this console over http on the mower's network" : "Could not reach the mower", "stop");
