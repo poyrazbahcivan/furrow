@@ -1,5 +1,5 @@
 // Offline cache for the ops console: in the yard there is usually no internet, only the mower's Wi-Fi.
-const CACHE = "furrow-ops-v4";
+const CACHE = "furrow-ops-v5";
 const ASSETS = ["./", "index.html", "ops.css", "ops.mjs", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png",
   "../favicon.svg", "../app/lawn.mjs", "../sim/furrow.mjs", "../sim/furrow.wasm", "../sim/backyard.json",
   "../tokens.css", "../assets/fonts/ibm-plex-sans-latin.woff2", "../assets/fonts/ibm-plex-mono-400-latin.woff2",

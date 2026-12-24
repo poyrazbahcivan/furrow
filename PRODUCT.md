@@ -63,7 +63,7 @@ small robot mowers only. Furrow is the open retrofit for the machine people alre
   design value or a simulation result and must be labelled so.
 - No payments, accounts or customer data collection until Poyraz approves it. A waitlist may
   only be a mailto or a static form with no backend until then.
-- Terminology: *arm*, *protective stop*, *dead-man*, *pass*, *headland*, *coverage*, *fix/float*.
+- Terminology: "arm", "protective stop", "dead-man", "pass", "headland", "coverage", "fix/float".
 
 ## Brand Commitments
 

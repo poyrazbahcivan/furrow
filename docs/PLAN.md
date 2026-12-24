@@ -4,7 +4,7 @@ Furrow is the rebuild of **Resurrected Rover** (2024): a retrofit kit that turns
 lawn tractor (reference vehicle: Poyraz's John Deere D170) into a supervised autonomous mower.
 This file is the single plan. Status of each item lives in `docs/STATUS.md`.
 
-Name: *furrow* is the straight line a plough cuts. The product's visible output is a lawn of straight,
+Name: "furrow" is the straight line a plough cuts. The product's visible output is a lawn of straight,
 evenly spaced passes, and the brand uses that stripe as its one motif. "Resurrected Rover" stays as the
 origin story (version 0).
 
@@ -224,5 +224,5 @@ Software layers: `core/` (portable C++17, no OS: estimator, controllers, planner
 ## 10. Honesty rules for this project
 - No invented test results, customers, quotes or prices. Simulation results are labelled as simulation.
 - Physical build is fabrication-ready files, BOM and procedures. Hardware is not "done" until Poyraz builds and measures it;
-  every unmeasured number is marked *design target*.
+  every unmeasured number is marked "design target".
 - Safety: designed toward the standards cited, not certified. The site says so.

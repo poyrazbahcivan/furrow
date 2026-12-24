@@ -25,10 +25,10 @@ cutter for the same module and tooth count.
 
 ## Hand checks
 
-Inputs marked *target* are not yet measured (see `profiles/john-deere-d170.json`).
+Inputs marked target are not yet measured (see `profiles/john-deere-d170.json`).
 
 **Steering drive.** Target peak torque at the column 15 N m at standstill on grass, 5 N m
-rolling (*target*). With 2.5 turns lock to lock (*target*) in 1.5 s, the column turns at 100 rpm;
+rolling ((target)). With 2.5 turns lock to lock ((target)) in 1.5 s, the column turns at 100 rpm;
 through the 4:1 gear pair (efficiency 0.9) the motor needs about 400 rpm and 4.2 N m at
 standstill, and about 58 W while rolling. A 12 V gearmotor in the 100 to 150 W class fits; each
 BTN8982 half-bridge on the main board handles the current.

@@ -15,3 +15,4 @@ One file per decision that would be expensive to reverse. Format: context, decis
 | [0009](0009-circuits-as-code.md) | Circuits written as code (SKiDL) on KiCad's official libraries | Accepted |
 | [0010](0010-no-motion-from-wifi.md) | Nothing on Wi-Fi can arm the machine | Accepted |
 | [0011](0011-signed-espnow-corrections.md) | RTK corrections over signed ESP-NOW from the base station | Accepted |
+| [0012](0012-hold-to-run-optional.md) | Hold-to-run is a mode, not the default | Accepted |

@@ -78,6 +78,7 @@
       <button class="tool" id="t-plan" type="button" hidden>Plan this lawn</button>
       <button class="tool" id="t-speed" type="button">Sim speed 10x</button>
       <button class="tool" id="t-mission" type="button">Mission file</button>
+      <button class="tool" id="t-cal" type="button">Calibrate</button>
     </div>
     <ul class="key" aria-label="Map key">
       <li><i class="k-lawn"></i>To mow</li>
@@ -121,6 +122,30 @@
       <button class="btn" value="cancel" formnovalidate>Close</button>
       <button class="btn" id="m-download" value="download">Download</button>
       <button class="btn primary" id="m-send" value="send" disabled>Send to mower</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="cal-dialog" aria-labelledby="cal-h">
+  <form method="dialog" id="cal-form">
+    <h2 id="cal-h">Calibrate sensors</h2>
+    <p>Engine off, parking brake on. Move each part by hand to the position named, then capture it. The mower must not be mowing.</p>
+    <fieldset class="cal-group">
+      <legend>Steering wheel</legend>
+      <button class="btn" type="button" data-cal="wasL">Full left</button>
+      <button class="btn" type="button" data-cal="wasC">Straight</button>
+      <button class="btn" type="button" data-cal="wasR">Full right</button>
+    </fieldset>
+    <fieldset class="cal-group">
+      <legend>Drive pedal</legend>
+      <button class="btn" type="button" data-cal="pedR">Heel down</button>
+      <button class="btn" type="button" data-cal="pedN">Neutral</button>
+      <button class="btn" type="button" data-cal="pedF">Toe down</button>
+    </fieldset>
+    <p class="cal-note">The heel position is captured only so the kit can detect the pedal moving past neutral; it never drives in reverse.</p>
+    <p class="cal-result" id="cal-result" role="status"></p>
+    <div class="dialog-actions">
+      <button class="btn primary" value="close">Done</button>
     </div>
   </form>
 </dialog>

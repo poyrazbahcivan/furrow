@@ -35,9 +35,9 @@ At 1000 kits, 61% of the full-kit cost is backed by a listing; the rest is estim
 | Steering column motor, worm gear + encoder | 1 | $150.00 | $110.00 | $80.00 | estimate | No torque-rated listing found; spec is a design target until torque is measured |
 | Pedal latch, seat and PTO relays | 1 | $30.00 | $20.00 | $15.00 | estimate |  |
 | Wiring harness and connectors | 1 | $40.00 | $25.00 | $18.00 | estimate |  |
-| Brackets (column, pedal, antenna bar) | 1 | $60.00 | $30.00 | $18.00 | estimate | laser cut and bent steel |
+| Brackets and gear set (cad/, 7 parts) | 1 | $60.00 | $30.00 | $18.00 | estimate | 6061 plate, laser cut; machined gear pair |
 | Enclosure, IP65 | 1 | $25.00 | $15.00 | $10.00 | estimate |  |
-| Antenna roof bar | 1 | $30.00 | $18.00 | $12.00 | estimate |  |
+| Antenna bar and rear mast bracket | 1 | $30.00 | $18.00 | $12.00 | estimate |  |
 | Front bumper switch assembly | 1 | $25.00 | $15.00 | $10.00 | estimate |  |
 | Handheld remote (board, LiPo, e-stop, case, radio) | 1 | $52.00 | $35.00 | $26.00 | estimate | radio from LCSC quote, rest estimated |
 
@@ -47,7 +47,7 @@ At 1000 kits, 61% of the full-kit cost is backed by a listing; the rest is estim
 |---|---|---|---|---|---|
 | UM980 or UM982 module (base) | 1 | $188.00 | $158.00 | $130.00 | quote / estimate |
 | Survey antenna | 1 | $60.00 | $45.00 | $35.00 | estimate |
-| ESP32-S3 + SX1262 + power board | 1 | $35.00 | $18.00 | $12.00 | estimate |
+| FBS-1 board (ESP32-S3, USB-C power) | 1 | $35.00 | $18.00 | $12.00 | estimate |
 | Enclosure, mast mount, cable | 1 | $30.00 | $20.00 | $14.00 | estimate |
 
 ## Where the money is
