@@ -24,6 +24,10 @@ jobs:
           node sim/wasm/js/check.mjs build/furrow.wasm sim/scenarios/backyard.json pp.json
       - name: Monte Carlo (50 runs)
         run: ./build/sim/furrow-montecarlo sim/scenarios/backyard.json 50 --threads 4 > mc.json
+      - name: HIL bench report (in-process supervisor)
+        run: ./build/sim/furrow-hil --virtual > hil.json
+      - name: ground station logger self-test
+        run: python3 ground/furrow_logger.py selftest
       - uses: actions/upload-artifact@v4
         with: { name: sim-results, path: "*.json" }
   firmware-stm32:
@@ -42,7 +46,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/cache@v4
-        with: { path: ~/.platformio, key: pio-${{ hashFiles('firmware/*/platformio.ini') }} }
+        with:
+          path: ~/.platformio
+          key: pio-${{ hashFiles('firmware/*/platformio.ini') }}
       - run: pip install platformio
       - run: pio run -d firmware/app-esp32s3
       - run: pio run -d firmware/base-esp32s3
@@ -63,3 +69,12 @@ jobs:
       - run: python3 tools/check_footprints.py
       - name: committed netlists are up to date
         run: git diff --exit-code -- hardware/
+  cad:
+    name: mechanical CAD (CadQuery STEP and SVG export)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m venv .venv && .venv/bin/pip install cadquery
+      - run: .venv/bin/python cad/furrow_cad.py
+      - name: every part exported
+        run: for f in column_clamp pinion motor_bracket pedal_bracket antenna_mount bar_clamp radar_mount; do test -s cad/out/$f.step && test -s cad/out/$f.stl; done
