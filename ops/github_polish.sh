@@ -1,10 +1,19 @@
 #!/usr/bin/env bash
-# Repository settings for github.com/poyrazbahcivan/furrow. Run by hand after the first push:
+# Creates github.com/poyrazbahcivan/furrow as a PRIVATE repository (standing rule: every repo starts
+# private until Poyraz says otherwise), pushes main, and applies the repository settings:
 #   bash ops/github_polish.sh
 # Needs: gh auth login. The social preview (docs/img/social-light.png) is uploaded by hand in
 # Settings > General > Social preview; GitHub has no API for it.
 set -euo pipefail
 REPO=poyrazbahcivan/furrow
+
+# Create private and push, unless the repo already exists.
+if ! gh repo view "$REPO" >/dev/null 2>&1; then
+  gh repo create "$REPO" --private --source . --remote origin --push
+else
+  git remote get-url origin >/dev/null 2>&1 || git remote add origin "git@github.com:$REPO.git"
+  git push -u origin main
+fi
 
 gh repo edit "$REPO" \
   --description "Open-source autonomy retrofit for hydrostatic riding mowers: RTK + EKF, coverage planning, independent safety supervisor, model-checked." \
@@ -12,8 +21,11 @@ gh repo edit "$REPO" \
   --add-topic autonomous-vehicles,robotics,lawn-mower,rtk-gnss,kalman-filter,ekf,path-planning,coverage-path-planning \
   --add-topic pure-pursuit,functional-safety,iso-13849,model-checking,esp32-s3,stm32,lora,embedded,kicad,skidl,webassembly,open-hardware
 
-# Private vulnerability reporting (SECURITY.md points to it).
-gh api -X PUT "repos/$REPO/private-vulnerability-reporting"
+# Private vulnerability reporting (SECURITY.md points to it). GitHub offers it on public repos
+# only, so it is switched on when the repo goes public.
+if [ "$(gh repo view "$REPO" --json visibility -q .visibility)" = "PUBLIC" ]; then
+  gh api -X PUT "repos/$REPO/private-vulnerability-reporting"
+fi
 
 # Release with notes.
 gh release create v0.1.0 --repo "$REPO" --title "Furrow v0.1.0" --notes-file docs/releases/v0.1.0.md \
