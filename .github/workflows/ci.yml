@@ -17,6 +17,11 @@ jobs:
           ./build/sim/furrow-sim sim/scenarios/backyard.json > pp.json
           ./build/sim/furrow-sim sim/scenarios/backyard.json --stanley > st.json
           python3 -c "import json; d=json.load(open('pp.json')); assert d['completed'] and d['events']['collisionSamples']==0, d"
+      - name: WebAssembly build matches native (plan exact, run equivalent)
+        run: |
+          python3 -m venv .venv && .venv/bin/pip install ziglang
+          sim/wasm/build.sh build/furrow.wasm
+          node sim/wasm/js/check.mjs build/furrow.wasm sim/scenarios/backyard.json pp.json
       - name: Monte Carlo (50 runs)
         run: ./build/sim/furrow-montecarlo sim/scenarios/backyard.json 50 --threads 4 > mc.json
       - uses: actions/upload-artifact@v4

@@ -162,6 +162,14 @@ class Simulator {
   double rasterCell() const { return covCell_; }
   Vec2 rasterOrigin() const { return covOrigin_; }
   void pushEvent(const Event& e) { sc_.events.push_back(e); }
+  // Live interaction (browser simulator, ops app): obstacles appear from now on.
+  void addObstacle(Obstacle o) {
+    o.t0 = t_;
+    sc_.obstacles.push_back(o);
+  }
+  void clearObstacles() { sc_.obstacles.clear(); }
+  const Autopilot& autopilot() const { return ap_; }
+  bool done() const { return done_; }
 
  private:
   void physicsStep(double dt);
