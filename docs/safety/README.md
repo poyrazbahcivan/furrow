@@ -1,7 +1,7 @@
 # Furrow safety case
 
 Furrow moves a 200 kg machine with spinning blades, so the safety argument comes first, and it
-is written down where anyone can check it. The status is a design-stage case for an open-source
+is written down where anyone can check it. The status is a design-stage case for a source-available
 project, **designed toward ISO 13849-1 category 3, PL d. It is not certified.**
 
 | Document | What it answers |

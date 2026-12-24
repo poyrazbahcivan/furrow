@@ -14,11 +14,10 @@
 </p>
 
 [![ci](https://github.com/poyrazbahcivan/furrow/actions/workflows/ci.yml/badge.svg)](https://github.com/poyrazbahcivan/furrow/actions/workflows/ci.yml)
-[![Software: Apache-2.0](https://img.shields.io/badge/software-Apache--2.0-0a7396)](LICENSE)
-[![Hardware: CERN-OHL-S-2.0](https://img.shields.io/badge/hardware-CERN--OHL--S--2.0-0a7396)](LICENSES/CERN-OHL-S-2.0.txt)
+[![Licence: PolyForm Noncommercial](https://img.shields.io/badge/licence-PolyForm%20Noncommercial-0a7396)](LICENSE)
 [![Safety model: 39,134 states checked](https://img.shields.io/badge/safety%20model-39%2C134%20states%20checked-157a3c)](docs/safety/)
 
-Furrow is an open-source retrofit kit that makes a hydrostatic lawn tractor mow on its own. It was first fitted to a John Deere D170.
+Furrow is a retrofit kit that makes a hydrostatic lawn tractor mow on its own. It was first fitted to a John Deere D170.
 
 It plans the lawn into straight passes the tractor can actually turn between, then follows them with dual-antenna RTK fused with an IMU and wheel odometry. A separate safety processor owns the stop chain, and the e-stop gates motion power in hardware, with no software in the path.
 
@@ -152,6 +151,6 @@ Furrow moves a ride-on tractor with a spinning blade. It is a research and engin
 
 ## Licence and citation
 
-Software is Apache-2.0, hardware under `hardware/` is CERN-OHL-S-2.0, see [LICENSE](LICENSE). Use the "Cite this repository" button or [CITATION.cff](CITATION.cff). Security issues: see [SECURITY.md](SECURITY.md).
+Furrow is source-available, not open source. Software, firmware, circuits, CAD and documents are free for personal, study, research and other noncommercial use under the [PolyForm Noncommercial License 1.0.0](LICENSE); the dataset is CC BY-NC 4.0. Any commercial use, including selling kits or boards built from these files, needs a commercial licence: open an issue titled "Commercial licence". The Furrow name and logo are not licensed. Use the "Cite this repository" button or [CITATION.cff](CITATION.cff). Security issues: see [SECURITY.md](SECURITY.md).
 
 Furrow is an independent project by Poyraz Bahcivan, not affiliated with or endorsed by Deere & Company.

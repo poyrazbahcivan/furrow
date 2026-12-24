@@ -37,4 +37,4 @@ files alone; exporting them from the simulator is the next dataset change.
 
 ## Licence
 
-CC BY 4.0. Cite the repository (`CITATION.cff`).
+CC BY-NC 4.0 (noncommercial use, with credit). Cite the repository (`CITATION.cff`).

@@ -8,7 +8,7 @@ authors:
 version: 0.1.0
 date-released: 2026-12-24
 repository-code: "https://github.com/poyrazbahcivan/furrow"
-license: Apache-2.0
+license: PolyForm-Noncommercial-1.0.0
 keywords:
   - autonomous mower
   - functional safety

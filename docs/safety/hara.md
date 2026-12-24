@@ -15,7 +15,7 @@ required performance level (PLr) of each safety function. The parameters are:
 - P2: avoidance scarcely possible
 
 ISO 5395-3 (ride-on mowers) and ISO 18497 (autonomous agricultural machines) were used as
-references for hazard lists. This is a design-stage assessment for an open-source project. It is
+references for hazard lists. This is a design-stage assessment for a source-available project. It is
 not a certification.
 
 | ID | Hazard | Situation | S | F | P | PLr | Safety function (requirements) |
