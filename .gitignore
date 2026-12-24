@@ -1,0 +1,9 @@
+.venv/
+build/
+build-*/
+*.pyc
+__pycache__/
+.pio/
+node_modules/
+.next/
+out/
