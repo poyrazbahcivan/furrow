@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Furrow ops console</title>
+<meta name="description" content="Plan, run and watch a Furrow mower: live map, safety state, stop causes and mission upload.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ff5f00">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="ops.css">
+<script>
+  try { const t = localStorage.getItem("furrow-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch {}
+</script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../" aria-label="Furrow site">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#FF5F00"/><g fill="#141414"><rect x="14" y="14" width="36" height="8" rx="4"/><rect x="14" y="28" width="26" height="8" rx="4"/><rect x="14" y="42" width="8" height="8" rx="4"/></g></svg>
+    <span>Furrow ops</span>
+  </a>
+  <div class="source" role="radiogroup" aria-label="Connect to">
+    <button type="button" role="radio" aria-checked="true" data-source="sim">Simulator</button>
+    <button type="button" role="radio" aria-checked="false" data-source="kit">Mower</button>
+  </div>
+  <p class="link" id="link"><span class="dot" aria-hidden="true"></span><span id="link-text">Simulator ready</span></p>
+</header>
+
+<main class="layout">
+  <section class="rail" aria-label="Status and controls">
+    <div class="state" id="state" data-tone="idle">
+      <p class="state-word" id="state-word">Idle</p>
+      <p class="state-why" id="state-why">Plan a lawn, then start the mission.</p>
+    </div>
+
+    <div class="controls" role="group" aria-label="Mission">
+      <button class="btn primary" id="c-start" type="button">Start mission</button>
+      <button class="btn" id="c-pause" type="button" disabled>Pause</button>
+      <button class="btn" id="c-abort" type="button" disabled>Abort</button>
+    </div>
+
+    <div class="remote" id="remote" role="group" aria-labelledby="remote-h">
+      <h2 id="remote-h">Remote</h2>
+      <p class="hint" id="remote-hint">Simulated handheld remote. On a real mower these are physical buttons only.</p>
+      <div class="remote-btns">
+        <button class="btn stop" id="r-estop" type="button">E-stop</button>
+        <button class="btn" id="r-arm" type="button">Reset and arm</button>
+        <button class="btn" id="r-link" type="button">Drop radio link</button>
+      </div>
+    </div>
+
+    <dl class="values" aria-label="Live values">
+      <div><dt>Safety</dt><dd id="v-safety">Self test</dd></div>
+      <div><dt>Position</dt><dd id="v-fix">RTK fix</dd></div>
+      <div><dt>Speed</dt><dd><span class="num" id="v-speed">0.00</span> m/s</dd></div>
+      <div><dt>Steering</dt><dd><span class="num" id="v-steer">0.0</span>°</dd></div>
+      <div><dt>Off line</dt><dd><span class="num" id="v-xte">0.00</span> m</dd></div>
+      <div><dt>To fence</dt><dd><span class="num" id="v-fence">0.0</span> m</dd></div>
+      <div><dt>Cut</dt><dd><span class="num" id="v-cov">0.0</span>%</dd></div>
+      <div><dt>Run time</dt><dd><span class="num" id="v-time">0:00</span></dd></div>
+    </dl>
+
+    <section class="log" aria-labelledby="log-h">
+      <h2 id="log-h">Events</h2>
+      <ol id="log" aria-live="polite"></ol>
+    </section>
+  </section>
+
+  <section class="map" aria-label="Map">
+    <div class="map-tools" role="toolbar" aria-label="Map tools">
+      <button class="tool" id="t-drop" type="button" aria-pressed="true">Drop obstacle</button>
+      <button class="tool" id="t-draw" type="button" aria-pressed="false">Draw lawn</button>
+      <button class="tool" id="t-plan" type="button" hidden>Plan this lawn</button>
+      <button class="tool" id="t-speed" type="button">Sim speed 10x</button>
+      <button class="tool" id="t-mission" type="button">Mission file</button>
+    </div>
+    <div class="canvas-wrap">
+      <canvas id="map" aria-label="Map of the lawn, the planned path and the mower"></canvas>
+      <p class="map-hint" id="map-hint" hidden></p>
+    </div>
+  </section>
+</main>
+
+<dialog id="kit-dialog" aria-labelledby="kit-h">
+  <form method="dialog" id="kit-form">
+    <h2 id="kit-h">Connect to the mower</h2>
+    <p>Join the mower's Wi-Fi (Furrow-XXXX), then enter its address and the access token it printed on first boot.</p>
+    <label>Address<input id="kit-host" name="host" value="192.168.4.1" autocomplete="off" required pattern="[A-Za-z0-9.\-:]+"></label>
+    <label>Access token<input id="kit-token" name="token" type="password" autocomplete="off" required minlength="32" maxlength="32"></label>
+    <label class="check"><input id="kit-remember" type="checkbox"> Remember on this device</label>
+    <p class="error" id="kit-error" role="alert" hidden></p>
+    <div class="dialog-actions">
+      <button class="btn" value="cancel" formnovalidate>Cancel</button>
+      <button class="btn primary" id="kit-connect" value="connect">Connect</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="mission-dialog" aria-labelledby="mission-h">
+  <form method="dialog" id="mission-form">
+    <h2 id="mission-h">Mission file</h2>
+    <p>The plan and keep-in fence as an FRWM mission, anchored at your base station's surveyed position.</p>
+    <label>Latitude<input id="m-lat" inputmode="decimal" required pattern="-?[0-9]{1,2}(\.[0-9]+)?"></label>
+    <label>Longitude<input id="m-lon" inputmode="decimal" required pattern="-?[0-9]{1,3}(\.[0-9]+)?"></label>
+    <label>Height (m)<input id="m-h" inputmode="decimal" value="0" required pattern="-?[0-9]+(\.[0-9]+)?"></label>
+    <p class="error" id="m-error" role="alert" hidden></p>
+    <div class="dialog-actions">
+      <button class="btn" value="cancel" formnovalidate>Close</button>
+      <button class="btn" id="m-download" value="download">Download</button>
+      <button class="btn primary" id="m-send" value="send" disabled>Send to mower</button>
+    </div>
+  </form>
+</dialog>
+
+<script type="module" src="ops.mjs"></script>
+</body>
+</html>

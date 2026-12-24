@@ -4,10 +4,10 @@ export const STATE = {
   t: 0, x: 1, y: 2, heading: 3, ex: 4, ey: 5, eheading: 6, speedCmd: 7, steer: 8, mode: 9, pause: 10,
   fault: 11, safetyState: 12, causes: 13, blades: 14, xte: 15, coverage: 16, posSigma: 17,
   fenceDistance: 18, progress: 19, done: 20, driveEnabled: 21, pto: 22, pedalHold: 23,
-  mowableArea: 24, pathLength: 25, estimatedTime: 26, fencePOut: 27,
+  mowableArea: 24, pathLength: 25, estimatedTime: 26, fencePOut: 27, sweepAngle: 28,
 };
 export const MODES = ["Idle", "Align", "Auto", "Paused", "Done", "Fault"];
-export const SAFETY_STATES = ["Boot", "Self test", "Safe", "Armed", "Stopping", "Fault"];
+export const SAFETY_STATES = ["Self test", "Safe", "Armed", "Stopped", "Fault"];
 export const EVENTS = { estop: 0, estopRelease: 1, remoteLoss: 2, remoteRestore: 3, appHang: 4, pause: 5, resume: 6, ack: 7 };
 
 function wasiShim(getMemory) {
@@ -79,5 +79,11 @@ export async function loadFurrow(source) {
     addObstacle: (px, py, r = 0.3, vx = 0, vy = 0) => x.furrow_add_obstacle(px, py, r, vx, vy),
     clearObstacles: () => x.furrow_clear_obstacles(),
     metrics: () => JSON.parse(cstr(x.furrow_metrics_json())),
+    // FRWM v1 mission bytes for the kit's /mission endpoint (validated by decoding them back).
+    mission(latDeg, lonDeg, h = 0) {
+      const n = x.furrow_mission(latDeg, lonDeg, h);
+      if (!n) throw new Error(`mission: ${cstr(x.furrow_text()) || "no plan"}`);
+      return new Uint8Array(memory.buffer, x.furrow_mission_ptr(), n).slice();
+    },
   };
 }

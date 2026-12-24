@@ -20,3 +20,8 @@ third_party/kicad-symbols/
 third_party/kicad-footprints/
 # Raw Monte Carlo rows (summaries are committed)
 results/mc_*.jsonl
+# Impeccable runtime files (config, surfaces and design.json are committed)
+.impeccable/review/
+.impeccable/questions/
+.impeccable/mocks/
+.impeccable/hook.cache.json
