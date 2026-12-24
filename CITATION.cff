@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use Furrow in research or teaching, please cite it as below."
+title: "Furrow: an open autonomy retrofit kit for hydrostatic riding mowers"
+type: software
+authors:
+  - family-names: Bahcivan
+    given-names: Poyraz
+version: 0.1.0
+date-released: 2026-12-24
+repository-code: "https://github.com/poyrazbahcivan/furrow"
+license: Apache-2.0
+keywords:
+  - autonomous mower
+  - functional safety
+  - ISO 13849
+  - RTK GNSS
+  - extended Kalman filter
+  - coverage path planning
+  - ESP32-S3
+  - STM32
+  - WebAssembly
+abstract: >-
+  Furrow retrofits a hydrostatic riding mower with supervised autonomy: RTK and IMU fusion in an
+  error-state EKF, curvature-bounded coverage planning, pure-pursuit tracking, and an independent
+  safety supervisor with a dual-channel stop chain designed toward ISO 13849-1 category 3. The
+  same C++ core runs on the ESP32-S3, in a Monte Carlo simulator, and in the browser as WebAssembly.
