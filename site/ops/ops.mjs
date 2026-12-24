@@ -2,7 +2,7 @@
 //   sim: the real Furrow core in WebAssembly, with a simulated remote;
 //   kit: the mower's own WebSocket telemetry (firmware/app-esp32s3/src/net.cpp), commands and /mission.
 import { loadFurrow, STATE, EVENTS } from "../sim/furrow.mjs";
-import { LawnPainter, LAWN } from "../app/lawn.mjs";
+import { LawnPainter, palette, onThemeChange, drawGrid, drawScale, drawScene, drawDrops, drawPlanAhead, drawMower } from "../app/lawn.mjs";
 
 const $ = (id) => document.getElementById(id);
 const canvas = $("map");
@@ -19,7 +19,8 @@ const CAUSE = [[1, "e-stop pressed on the machine"], [2, "e-stop pressed on the 
   [8192, "drive switch welded or open"], [16384, "self test failed"]];
 const bits = (v, table) => table.filter(([b]) => v & b).map(([, s]) => s);
 
-const COLORS = { ...LAWN, crown: "#3d6128", trail: "#141414", draft: "#ff5f00" };
+let pal = palette();
+onThemeChange(() => { pal = palette(); });
 const SPEEDS = [1, 10, 40];
 
 // ------------------------------------------------------------------ shared state
@@ -144,75 +145,48 @@ function ring(pts) { ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo
 
 function draw(s) {
   if (!st.view) return;
-  const lw = Math.max(1.5, st.view.k * 0.07);
-  ctx.fillStyle = COLORS.ground;
+  const dpr = st.view.dpr;
+  ctx.fillStyle = pal.mapBg;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
+  drawGrid(ctx, st.view, canvas.width, canvas.height, pal);
 
   if (st.drawing) {
-    drawGrid();
     if (st.draft.length) {
       ctx.beginPath();
       st.draft.forEach(([x, y], i) => (i ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y))));
-      if (st.draft.length > 2) { ctx.closePath(); ctx.fillStyle = "rgba(76,116,49,0.55)"; ctx.fill(); }
-      ctx.lineWidth = lw * 1.4; ctx.strokeStyle = COLORS.ink; ctx.stroke();
-      for (const [x, y] of st.draft) { ctx.beginPath(); ctx.arc(X(x), Y(y), 6 * st.view.dpr, 0, 7); ctx.fillStyle = COLORS.draft; ctx.fill(); ctx.stroke(); }
+      if (st.draft.length > 2) { ctx.closePath(); ctx.fillStyle = pal.lawn; ctx.fill(); }
+      ctx.lineWidth = 1.5 * dpr; ctx.strokeStyle = pal.accent; ctx.stroke();
+      for (const [x, y] of st.draft) {
+        ctx.beginPath(); ctx.arc(X(x), Y(y), 5 * dpr, 0, 7); ctx.fillStyle = pal.accent; ctx.fill();
+        ctx.lineWidth = 1.5 * dpr; ctx.strokeStyle = pal.mapBg; ctx.stroke();
+      }
     }
     return;
   }
   if (!st.scenario) return;
   ring(st.scenario.lawn.outer);
-  ctx.fillStyle = COLORS.grass; ctx.fill();
+  ctx.fillStyle = pal.lawn; ctx.fill();
   if (st.source === "sim" && st.plan) {
     if (st.painterPlan !== st.plan) { st.painter = new LawnPainter(st.plan); st.painterPlan = st.plan; }
-    st.painter.paint(ctx, X, Y, st.view.k, sim.raster(), s ? s.progress : 0, s ? s.sweep : 0, () => ring(st.scenario.lawn.outer));
+    st.painter.paint(ctx, X, Y, st.view.k, sim.raster(), s ? s.progress : 0, s ? s.sweep : 0, () => ring(st.scenario.lawn.outer), pal);
   }
-  ring(st.scenario.lawn.outer);
-  ctx.lineWidth = lw * 1.4; ctx.strokeStyle = COLORS.ink; ctx.stroke();
-  for (const g of st.scenario.noGo ?? []) { ring(g); ctx.fillStyle = COLORS.bed; ctx.fill(); ctx.lineWidth = lw; ctx.stroke(); }
-  for (const o of st.scenario.obstacles ?? []) {
-    ctx.beginPath(); ctx.arc(X(o.p[0]), Y(o.p[1]), st.view.k * 3.2, 0, 7); ctx.fillStyle = COLORS.crown; ctx.fill();
-    ctx.beginPath(); ctx.arc(X(o.p[0]), Y(o.p[1]), Math.max(3, st.view.k * o.r), 0, 7); ctx.fillStyle = COLORS.trunk; ctx.fill();
-  }
-  for (const [x, y] of st.drops) {
-    ctx.beginPath(); ctx.arc(X(x), Y(y), Math.max(5, st.view.k * 0.3), 0, 7);
-    ctx.fillStyle = COLORS.packet; ctx.fill(); ctx.lineWidth = lw; ctx.strokeStyle = COLORS.ink; ctx.stroke();
-  }
-  // Whole plan faint, the next 30 m dashed and dark.
+  drawScene(ctx, X, Y, st.view, st.scenario, pal, ring);
+  drawDrops(ctx, X, Y, st.view, st.drops, pal);
+  // Whole plan as a faint trace, the next 30 m as the cased accent line.
   if (st.plan) {
     const p = st.plan.path, n = p.length / 3;
     ctx.beginPath();
     for (let j = 0; j < n; j += 2) (j ? ctx.lineTo(X(p[3 * j]), Y(p[3 * j + 1])) : ctx.moveTo(X(p[0]), Y(p[1])));
-    ctx.lineWidth = 1 * st.view.dpr; ctx.strokeStyle = "rgba(20,20,20,0.3)"; ctx.stroke();
-    if (s) {
-      let i = 0; while (i < n - 1 && st.pathS[i] < s.progress) i++;
-      ctx.beginPath(); let first = true;
-      for (let j = i; j < n && st.pathS[j] < s.progress + 30; j++) {
-        first ? ctx.moveTo(X(p[3 * j]), Y(p[3 * j + 1])) : ctx.lineTo(X(p[3 * j]), Y(p[3 * j + 1])); first = false;
-      }
-      // Plan ahead: a paper-coloured casing under the ink dashes so it reads on every green.
-      ctx.lineWidth = lw * 2.6; ctx.strokeStyle = COLORS.ground; ctx.stroke();
-      ctx.lineWidth = lw * 1.3; ctx.setLineDash([lw * 2.5, lw * 2]); ctx.strokeStyle = COLORS.ink; ctx.stroke(); ctx.setLineDash([]);
-    }
+    ctx.lineWidth = dpr; ctx.strokeStyle = pal.mapInk; ctx.globalAlpha = 0.3; ctx.stroke(); ctx.globalAlpha = 1;
+    if (s) drawPlanAhead(ctx, X, Y, st.view, p, st.pathS, s.progress, 30, pal);
   }
-  // Kit source: the driven track.
+  // Mower source: the driven track.
   if (st.source === "kit" && st.trail.length > 1) {
     ctx.beginPath(); st.trail.forEach(([x, y], i) => (i ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y))));
-    ctx.lineWidth = lw * 1.2; ctx.strokeStyle = COLORS.trail; ctx.stroke();
+    ctx.lineWidth = 1.5 * dpr; ctx.strokeStyle = pal.accent; ctx.stroke();
   }
-  if (s) drawMower(s.x, s.y, s.heading, lw);
-}
-function drawGrid() {
-  ctx.strokeStyle = "rgba(20,20,20,0.12)"; ctx.lineWidth = 1;
-  for (let x = -5; x <= 45; x += 5) { ctx.beginPath(); ctx.moveTo(X(x), Y(-5)); ctx.lineTo(X(x), Y(35)); ctx.stroke(); }
-  for (let y = -5; y <= 35; y += 5) { ctx.beginPath(); ctx.moveTo(X(-5), Y(y)); ctx.lineTo(X(45), Y(y)); ctx.stroke(); }
-}
-function drawMower(x, y, hd, lw) {
-  ctx.save(); ctx.translate(X(x), Y(y)); ctx.rotate(-hd); ctx.scale(st.view.k, st.view.k);
-  ctx.lineWidth = lw / st.view.k; ctx.strokeStyle = COLORS.ink; ctx.fillStyle = COLORS.ink;
-  ctx.fillRect(0.38, -0.56, 0.5, 1.12);
-  ctx.beginPath(); ctx.roundRect(-0.3, -0.45, 1.85, 0.9, 0.18); ctx.fillStyle = COLORS.packet; ctx.fill(); ctx.stroke();
-  ctx.fillStyle = COLORS.ink; ctx.fillRect(1.15, -0.2, 0.3, 0.4);
-  ctx.restore();
+  if (s) drawMower(ctx, X, Y, st.view, s.x, s.y, s.heading, pal);
+  drawScale(ctx, st.view, canvas.width, canvas.height, pal);
 }
 
 // ------------------------------------------------------------------ simulator source

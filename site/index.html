@@ -4,12 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Furrow: autonomy kit for the riding mower you already own</title>
-<meta name="description" content="Furrow is an open, safety-first kit that turns a riding mower into a supervised autonomous mower: RTK positioning, an independent safety computer, and every number published with the code behind it.">
+<meta name="description" content="Furrow is an open-source retrofit kit that turns a hydrostatic riding mower into a supervised autonomous mower: RTK navigation, coverage planning and an independent safety supervisor, with every result published alongside the code.">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#ff5f00">
+<meta name="theme-color" content="#f3f4f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a0c0f" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="preload" href="assets/fonts/archivo-narrow-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="styles.css">
 <script>
   // A saved manual choice overrides the system theme; without one the page follows the device.
@@ -17,202 +18,235 @@
 </script>
 </head>
 <body>
-<header class="wrap bar">
-  <a class="brand" href="./" aria-label="Furrow home">
-    <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#FF5F00"/><g fill="#141414"><rect x="14" y="14" width="36" height="8" rx="4"/><rect x="14" y="28" width="26" height="8" rx="4"/><rect x="14" y="42" width="8" height="8" rx="4"/></g></svg>
-  </a>
-  <nav aria-label="Sections">
-    <a href="#how">How it works</a>
-    <a href="#stops">How it stops</a>
-    <a href="#proof">Results</a>
-    <a class="keep" href="ops/">Ops console</a>
-  </nav>
+<header class="bar">
+  <div class="wrap bar-in">
+    <a class="brand" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="6" width="26" height="4.5" rx="2.25" fill="currentColor"/><rect x="3" y="13.75" width="18.5" height="4.5" rx="2.25" fill="currentColor"/><rect x="3" y="21.5" width="9.5" height="4.5" rx="2.25" style="fill: var(--accent)"/></svg><span>Furrow</span></a>
+    <nav aria-label="Sections">
+      <a href="#how">System</a>
+      <a href="#stops">Safety</a>
+      <a href="#proof">Results</a>
+      <a class="keep" href="ops/">Ops console</a>
+      <a class="gh" href="https://github.com/poyrazbahcivan/furrow">GitHub</a>
+    </nav>
+  </div>
 </header>
 
 <main>
-  <section class="wrap" aria-labelledby="title">
-    <div class="packet">
-      <div class="packet-head">
-        <h1 id="title">Furrow</h1>
-        <p class="lot">Open hardware<br>Open source<br>Lot <span class="num">0.1.0</span></p>
+  <section class="wrap hero" aria-labelledby="title">
+    <div class="hero-copy">
+      <h1 id="title">Autonomy for the riding mower you already own.</h1>
+      <p class="sub">An open-source retrofit kit for hydrostatic lawn tractors. RTK navigation, coverage planning and an independent safety supervisor, with every result published next to the code that produced it.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="https://github.com/poyrazbahcivan/furrow">View the source</a>
+        <a class="btn" href="ops/">Open the ops console</a>
       </div>
 
-      <figure class="window" id="window">
-        <canvas id="field" aria-label="Live simulation of a backyard lawn being planned and mowed by the Furrow software"></canvas>
-        <div class="stamp" aria-hidden="true">Stopped<small id="stamp-why">E-stop pressed</small></div>
-        <div class="readout">
-          <span id="r-mode">Loading</span>
-          <span id="r-cov">Cut 0.0%</span>
-          <span id="r-time">0:00</span>
-          <span id="r-fix">RTK fix</span>
-        </div>
-      </figure>
-
-      <div class="packet-side">
-        <p class="packet-line">Autonomy kit for the riding mower you already own.</p>
-        <div class="actions">
-          <a class="btn btn-primary" href="https://github.com/poyrazbahcivan/furrow">Get the design files</a>
-          <a class="btn btn-ghost" href="ops/">Open the ops console</a>
-        </div>
-        <dl class="facts">
-          <div><dt>Fits</dt><dd>Hydrostatic lawn tractors <small>first: John Deere D170</small></dd></div>
-          <div><dt>Stops on</dt><dd>Two independent channels</dd></div>
-          <div><dt>Coverage</dt><dd><span class="num">97.5%</span> <small>over 200 simulated runs</small></dd></div>
-        </dl>
-      </div>
-
-      <div class="sim-controls" role="group" aria-label="Simulation controls">
-        <button class="chip" id="b-run" type="button" aria-pressed="false">Mow</button>
-        <button class="chip" id="b-speed" type="button">Speed 40x</button>
-        <button class="chip stop" id="b-stop" type="button">E-stop</button>
-        <button class="chip" id="b-replay" type="button">Replay seed <span class="num" id="seed">7</span></button>
-        <p class="sim-note">The real Furrow code, running in your browser on a simulated lawn. Tap the lawn to drop an obstacle in its path.</p>
-      </div>
     </div>
+
+    <figure class="instrument" aria-label="Live simulator">
+      <div class="inst-head">
+        <span class="title">Live simulator</span>
+        <span class="src">backyard.json &middot; seed <span id="seed">7</span></span>
+        <span class="status" id="r-status" data-tone="idle"><span id="r-mode">Loading</span></span>
+      </div>
+      <div class="window" id="window">
+        <canvas id="field" aria-label="Live simulation of a backyard lawn being planned and mowed by the Furrow software"></canvas>
+        <div class="stopflag" aria-live="polite">Protective stop <small id="stamp-why">E-stop pressed</small></div>
+      </div>
+      <dl class="telemetry">
+        <div><dt>Cut</dt><dd id="r-cov">0.0%</dd></div>
+        <div><dt>Elapsed</dt><dd id="r-time">0:00</dd></div>
+        <div><dt>Fix</dt><dd id="r-fix">RTK</dd></div>
+        <div><dt>Position &sigma;</dt><dd id="r-sigma">0.0 cm</dd></div>
+        <div><dt>Off path</dt><dd id="r-xte">0.0 cm</dd></div>
+        <div><dt>Speed</dt><dd id="r-speed">0.00 m/s</dd></div>
+      </dl>
+      <div class="inst-foot" role="group" aria-label="Simulation controls">
+        <button class="ctl" id="b-run" type="button" aria-pressed="false">Mow</button>
+        <button class="ctl" id="b-speed" type="button">Speed 40x</button>
+        <button class="ctl" id="b-replay" type="button">Replay</button>
+        <button class="ctl stop" id="b-stop" type="button">E-stop</button>
+        <p class="sim-note">The real Furrow C++ core, compiled to WebAssembly. Click the lawn to drop an obstacle in its path.</p>
+      </div>
+    </figure>
+    <dl class="spec-list">
+        <div><dt>Fits</dt><dd>Hydrostatic lawn tractors, first on a John Deere D170</dd></div>
+        <div><dt>Positioning</dt><dd>Dual-antenna RTK fused with IMU and wheel odometry</dd></div>
+        <div><dt>Safety</dt><dd>Independent supervisor, two stop channels, toward ISO 13849 Cat 3</dd></div>
+        <div><dt>Status</dt><dd>Simulated and bench-designed. Field testing next</dd></div>
+      </dl>
   </section>
 
-  <div class="wrap back">
-    <section class="panel" id="how" aria-labelledby="how-h">
-      <h2 id="how-h">How it works</h2>
-      <p class="lede">You start the engine and arm the kit with the handheld remote. Furrow steers, drives and cuts the lawn in stripes while you stay in sight.</p>
-      <div class="packet-back">
-        <div class="pb">
-          <h3>Sow: what you fit</h3>
+  <div class="wrap">
+    <section class="section" id="how" aria-labelledby="how-h">
+      <div class="section-head">
+        <h2 id="how-h">System</h2>
+        <p class="lede">You start the engine and arm the kit with the handheld remote. Furrow plans the lawn, steers, drives and cuts in straight passes while you stay in sight.</p>
+      </div>
+      <div class="panels">
+        <div class="card">
+          <h3>What you fit</h3>
           <table class="spec">
             <tr><th scope="row">Steering</th><td>Geared motor on the column. The wheel still turns by hand.</td></tr>
             <tr><th scope="row">Drive</th><td>Actuator on the hydrostatic pedal, through a latch that lets go when power drops.</td></tr>
             <tr><th scope="row">Position</th><td>Two RTK antennas on a roof bar, plus a gyro and wheel ticks.</td></tr>
-            <tr><th scope="row">Eyes</th><td>60 GHz radar on the front, a bumper below it.</td></tr>
-            <tr><th scope="row">In hand</th><td>Remote with e-stop, hold-to-run trigger, arm and pause.</td></tr>
+            <tr><th scope="row">Sensing</th><td>60 GHz radar on the front, a bumper below it.</td></tr>
+            <tr><th scope="row">Operator</th><td>Remote with e-stop, hold-to-run trigger, arm and pause.</td></tr>
           </table>
         </div>
-        <div class="pb">
-          <h3>Spacing: how it lays the lawn</h3>
+        <div class="card">
+          <h3>How it plans</h3>
           <svg class="rows" viewBox="0 0 320 170" role="img" aria-labelledby="rows-t">
-            <title id="rows-t">Planting diagram: straight passes 1.07 m apart inside headland laps. The tightest turn has a 1.20 m radius, wider than half a pass, so the planner turns into a pass further along and comes back.</title>
-            <rect class="row-field" x="6" y="6" width="308" height="158" rx="8"/>
-            <rect class="row-head" x="22" y="22" width="276" height="126" rx="20"/>
-            <g class="row-pass"><path d="M62 40 V130"/><path d="M102 40 V130"/><path d="M142 40 V130"/><path d="M182 40 V130"/></g>
+            <title id="rows-t">Coverage diagram: straight passes 1.07 m apart inside headland laps. The tightest turn has a 1.20 m radius, wider than half a pass, so the planner turns into a pass further along and comes back.</title>
+            <rect class="row-field" x="0.5" y="0.5" width="319" height="169" rx="6"/>
+            <rect class="row-head" x="18" y="18" width="284" height="134" rx="18"/>
+            <g class="row-pass"><path d="M62 38 V132"/><path d="M102 38 V132"/><path d="M142 38 V132"/><path d="M182 38 V132"/></g>
             <g class="row-dim"><path d="M62 85 H102"/><path d="M62 79 V91 M102 79 V91"/></g>
             <text x="82" y="106" text-anchor="middle">1.07 m</text>
             <circle class="row-turn-c" cx="246" cy="85" r="45"/>
             <path class="row-dim-r" d="M246 85 H291"/>
-            <text x="246" y="78" text-anchor="middle">1.20 m</text><text x="246" y="104" text-anchor="middle">turn radius</text>
+            <text x="246" y="78" text-anchor="middle">R 1.20 m</text>
           </svg>
           <table class="spec">
-            <tr><th scope="row">Pass width</th><td class="n">1.07 m deck</td></tr>
-            <tr><th scope="row">Tightest turn</th><td class="n">1.20 m radius</td></tr>
-            <tr><th scope="row">Held on line</th><td class="n">6.6 cm RMS</td></tr>
-            <tr><th scope="row">Knows where it is</th><td class="n">3.5 cm RMS</td></tr>
+            <tr><th scope="row">Pass width</th><td class="n">1.07 m</td></tr>
+            <tr><th scope="row">Minimum turn radius</th><td class="n">1.20 m</td></tr>
+            <tr><th scope="row">Path tracking, RMS</th><td class="n">6.6 cm</td></tr>
+            <tr><th scope="row">Position error, RMS</th><td class="n">3.5 cm</td></tr>
           </table>
         </div>
-        <div class="pb">
-          <h3>Harvest: what you get</h3>
+        <div class="card">
+          <h3>What it achieves</h3>
           <table class="spec">
             <tr><th scope="row">Lawn cut</th><td class="n">97.5%</td></tr>
-            <tr><th scope="row">Backyard, 849 m²</th><td class="n">19 min 12 s</td></tr>
+            <tr><th scope="row">Backyard, 849 m&sup2;</th><td class="n">19 min 12 s</td></tr>
             <tr><th scope="row">Collisions</th><td class="n">0 in 400 runs</td></tr>
-            <tr><th scope="row">Every stop</th><td>Has a named cause, on the remote and in the console.</td></tr>
+            <tr><th scope="row">E-stop distance, p95</th><td class="n">0.86 m</td></tr>
+            <tr><th scope="row">Every stop</th><td>Reports a named cause, on the remote and in the console.</td></tr>
           </table>
-          <p class="pb-note">Simulated figures, explained under results.</p>
+          <p class="card-note">Simulated figures. Method under Results.</p>
         </div>
       </div>
     </section>
 
-    <section class="panel" id="stops" aria-labelledby="stops-h">
-      <h2 id="stops-h">How it stops</h2>
-      <p class="lede">Stopping is a separate computer's job. Nothing on Wi-Fi can arm the machine.</p>
+    <section class="section" id="stops" aria-labelledby="stops-h">
+      <div class="section-head">
+        <h2 id="stops-h">Safety</h2>
+        <p class="lede">Stopping is a separate computer's job, and the e-stop does not need software at all. Nothing on Wi-Fi can arm the machine.</p>
+      </div>
       <div class="cols">
         <div class="chain">
           <svg viewBox="0 0 640 400" role="img" aria-labelledby="chain-t chain-d">
             <title id="chain-t">Furrow stop chain</title>
-            <desc id="chain-d">Battery power passes through switch A and switch B in series before it reaches the steering motor, pedal actuator, pedal latch and blade clutch. The safety computer controls both switches and reads the voltage after each. The e-stop, bumper, tilt sensor and the remote's radio heartbeat feed the safety computer. The navigation computer can only request motion.</desc>
-            <rect class="box" x="10" y="40" width="110" height="56" rx="10"/><text x="65" y="74" text-anchor="middle">Battery</text>
+            <desc id="chain-d">Battery power passes through switch A and switch B in series before it reaches the steering motor, pedal actuator, pedal latch and blade clutch. The safety computer drives switch A and requests switch B, and reads the voltage after each. Switch B is also gated in hardware by the e-stop loop, so pressing the e-stop opens it with no software in the path. The e-stop, bumper, tilt sensor and the remote's radio heartbeat feed the safety computer. The navigation computer can only request motion.</desc>
+            <rect class="box" x="10" y="40" width="110" height="56" rx="6"/><text x="65" y="73" text-anchor="middle">Battery</text>
             <path class="wire" d="M120 68 H170"/>
-            <rect class="box-accent" x="170" y="40" width="110" height="56" rx="10"/><text class="on-packet" x="225" y="74" text-anchor="middle">Switch A</text>
+            <rect class="box-accent" x="170" y="40" width="110" height="56" rx="6"/><text x="225" y="73" text-anchor="middle">Switch A</text>
             <path class="wire" d="M280 68 H330"/>
-            <rect class="box-accent" x="330" y="40" width="110" height="56" rx="10"/><text class="on-packet" x="385" y="74" text-anchor="middle">Switch B</text>
+            <rect class="box-accent" x="330" y="40" width="110" height="56" rx="6"/><text x="385" y="73" text-anchor="middle">Switch B</text>
             <path class="wire" d="M440 68 H490"/>
-            <rect class="box" x="490" y="16" width="140" height="104" rx="10"/>
+            <rect class="box" x="490" y="16" width="140" height="104" rx="6"/>
             <text x="560" y="44" text-anchor="middle">Motion power</text>
             <text class="t-small" x="560" y="66" text-anchor="middle">steering motor</text>
             <text class="t-small" x="560" y="84" text-anchor="middle">pedal and latch</text>
             <text class="t-small" x="560" y="102" text-anchor="middle">blade clutch</text>
-            <rect class="box" x="170" y="190" width="270" height="70" rx="10"/>
-            <text x="305" y="220" text-anchor="middle">Safety computer</text>
-            <text class="t-small" x="305" y="242" text-anchor="middle">STM32, its own power supply</text>
-            <path class="wire" d="M225 190 V96 M385 190 V96"/>
+            <rect class="box" x="150" y="190" width="230" height="70" rx="6"/>
+            <text x="265" y="220" text-anchor="middle">Safety computer</text>
+            <text class="t-small" x="265" y="242" text-anchor="middle">STM32, its own power supply</text>
+            <path class="wire" d="M225 190 V96"/>
             <text class="t-small" x="233" y="150">drives A</text>
-            <text class="t-small" x="393" y="150">drives B</text>
-            <path class="dash" d="M300 96 V190" /><text class="t-small" x="308" y="128">reads both</text>
-            <rect class="box" x="10" y="310" width="140" height="70" rx="10"/><text x="80" y="340" text-anchor="middle">E-stop</text><text class="t-small" x="80" y="362" text-anchor="middle">two contacts</text>
-            <rect class="box" x="170" y="310" width="130" height="70" rx="10"/><text x="235" y="340" text-anchor="middle">Remote</text><text class="t-small" x="235" y="362" text-anchor="middle">signed heartbeat</text>
-            <rect class="box" x="320" y="310" width="120" height="70" rx="10"/><text x="380" y="340" text-anchor="middle">Bumper</text><text class="t-small" x="380" y="362" text-anchor="middle">and tilt</text>
-            <path class="wire" d="M80 310 V280 H250 V260 M235 310 V260 M380 310 V260"/>
-            <rect class="box" x="490" y="190" width="140" height="70" rx="10"/><text x="560" y="220" text-anchor="middle">Navigation</text><text class="t-small" x="560" y="242" text-anchor="middle">ESP32, Wi-Fi</text>
-            <path class="dash" d="M490 225 H440"/><text class="t-small" x="452" y="290">requests only</text>
+            <path class="dash" d="M300 96 V190"/><text class="t-small" x="244" y="128">reads both</text>
+            <rect class="box-hw" x="400" y="140" width="70" height="40" rx="6"/><text x="435" y="165" text-anchor="middle">AND</text>
+            <path class="wire" d="M380 205 H420 V180"/>
+            <text class="t-small" x="386" y="222">requests B</text>
+            <path class="wire-hw" d="M435 140 V96"/>
+            <path class="wire-hw" d="M80 310 V292 H455 V180"/>
+            <text class="t-acc" x="470" y="300">e-stop gates B in hardware</text>
+            <rect class="box" x="10" y="310" width="140" height="70" rx="6"/><text x="80" y="340" text-anchor="middle">E-stop</text><text class="t-small" x="80" y="362" text-anchor="middle">two contacts</text>
+            <rect class="box" x="170" y="310" width="130" height="70" rx="6"/><text x="235" y="340" text-anchor="middle">Remote</text><text class="t-small" x="235" y="362" text-anchor="middle">signed heartbeat</text>
+            <rect class="box" x="320" y="310" width="120" height="70" rx="6"/><text x="380" y="340" text-anchor="middle">Bumper</text><text class="t-small" x="380" y="362" text-anchor="middle">and tilt</text>
+            <path class="wire" d="M100 310 V276 H210 V260 M235 310 V260 M330 310 V260"/>
+            <rect class="box" x="490" y="190" width="140" height="70" rx="6"/><text x="560" y="220" text-anchor="middle">Navigation</text><text class="t-small" x="560" y="242" text-anchor="middle">ESP32, Wi-Fi</text>
+            <path class="dash" d="M490 250 H380"/><text class="t-small" x="500" y="278">requests only</text>
           </svg>
           <ol class="chain-list" aria-hidden="true">
             <li><b>Battery</b></li>
             <li class="sw"><b>Switch A</b><span>driven by the safety computer</span></li>
-            <li class="sw"><b>Switch B</b><span>driven by the safety computer</span></li>
+            <li class="sw"><b>Switch B</b><span>requested by the safety computer, gated in hardware by the e-stop</span></li>
             <li><b>Motion power</b><span>steering motor, pedal and latch, blade clutch</span></li>
           </ol>
           <p class="chain-feed" aria-hidden="true">The safety computer reads the e-stop, the remote's signed heartbeat, the bumper and tilt, and the voltage after each switch. Navigation can only request motion.</p>
         </div>
-        <div class="chain-text">
-          <div><h3>Two switches in series</h3><p>Either one alone cuts motion power. Before every arm, the safety computer opens one and checks the rail really went dead, so a welded switch is caught.</p></div>
-          <div><h3>Drops to safe on its own</h3><p>No power means the pedal latch lets go and the tractor's own spring returns the pedal to neutral. The hydrostatic drive brakes the machine.</p></div>
-          <div><h3>A heartbeat you hold</h3><p>The remote sends a signed frame ten times a second. Miss it for a third of a second and the machine stops.</p></div>
-          <div><h3>Arming is physical</h3><p>Only the remote or the reset button on the machine can arm it. Designed toward ISO 13849 Category 3, not certified.</p></div>
+        <div class="points">
+          <div><h3>Two switches in series</h3><p>Either one alone cuts motion power. Before every arm, the supervisor opens one and confirms the rail went dead, so a welded switch is caught before the machine moves.</p></div>
+          <div><h3>An e-stop with no software in the path</h3><p>One e-stop contact gates switch B directly. A hung or faulty safety processor cannot hold the machine on.</p></div>
+          <div><h3>Fails to a stop</h3><p>No power means the pedal latch releases and the tractor's own spring returns the pedal to neutral, where the hydrostatic drive brakes.</p></div>
+          <div><h3>A heartbeat you hold</h3><p>The remote sends an authenticated frame ten times a second. Miss it for 300 ms and the machine stops. Replayed frames are rejected, even across restarts.</p></div>
+          <a class="more" href="https://github.com/poyrazbahcivan/furrow/tree/main/docs/safety">Read the safety case: hazards, FMEA, fault tree, PL estimate</a>
         </div>
       </div>
     </section>
 
-    <section class="panel" id="proof" aria-labelledby="proof-h">
-      <h2 id="proof-h">What it has proven so far</h2>
-      <p class="lede">Simulated, not yet field tested. Each figure comes from 200 runs of the backyard lawn above, each with its own random sensor noise, slip and tyre error.</p>
+    <section class="section" id="proof" aria-labelledby="proof-h">
+      <div class="section-head">
+        <h2 id="proof-h">Results</h2>
+        <p class="lede">Simulated, not yet field tested. Every figure comes from seeded Monte Carlo runs of the backyard lawn above, each with its own sensor noise, wheel slip and tyre error.</p>
+      </div>
       <div class="cols">
-        <div class="proof">
-          <table>
-            <caption>Backyard lawn, 849 m², 200 seeded runs per tracker</caption>
-            <thead><tr><th scope="col">Measure</th><th scope="col">Pure pursuit (chosen)</th><th scope="col">Stanley</th></tr></thead>
+        <div class="tables">
+          <table class="data">
+            <caption>Coverage and tracking: 849 m&sup2; backyard, 200 runs per tracker</caption>
+            <thead><tr><th scope="col">Measure</th><th scope="col">Pure pursuit (shipped)</th><th scope="col">Stanley</th></tr></thead>
             <tbody>
-              <tr><th scope="row">Runs completed</th><td class="n">200 of 200</td><td class="n">198 of 200</td></tr>
+              <tr><th scope="row">Runs completed</th><td class="n">200 / 200</td><td class="n">198 / 200</td></tr>
               <tr><th scope="row">Lawn cut</th><td class="n">97.46%</td><td class="n">95.98%</td></tr>
-              <tr><th scope="row">Off-line error, RMS</th><td class="n">6.6 cm</td><td class="n">19.5 cm</td></tr>
+              <tr><th scope="row">Path tracking, RMS</th><td class="n">6.6 cm</td><td class="n">19.5 cm</td></tr>
               <tr><th scope="row">Position error, RMS</th><td class="n">3.5 cm</td><td class="n">3.3 cm</td></tr>
               <tr><th scope="row">Mowing time, mean</th><td class="n">19 min 12 s</td><td class="n">24 min 22 s</td></tr>
               <tr><th scope="row">Collisions</th><td class="n">0</td><td class="n">0</td></tr>
             </tbody>
           </table>
+          <table class="data">
+            <caption>Stop distance at 1.5 m/s: 100 runs per trigger</caption>
+            <thead><tr><th scope="col">Trigger</th><th scope="col">Mean</th><th scope="col">95th pct</th><th scope="col">Worst</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">E-stop</th><td class="n">0.56 m</td><td class="n">0.86 m</td><td class="n">1.03 m</td></tr>
+              <tr><th scope="row">Remote link lost</th><td class="n">0.85 m</td><td class="n">1.24 m</td><td class="n">1.42 m</td></tr>
+              <tr><th scope="row">Navigation hang</th><td class="n">0.67 m</td><td class="n">1.00 m</td><td class="n">1.17 m</td></tr>
+            </tbody>
+          </table>
         </div>
-        <div class="proof-side">
+        <div class="side">
           <p><strong>Why pure pursuit.</strong> Both trackers ran the same 200 seeds. Pure pursuit held the line three times tighter and finished every run, so it ships.</p>
-          <p><strong>Is the filter honest?</strong> Its average position NEES is <span class="num">2.06</span> against an ideal of 2: it reports the uncertainty it really has, which is what the geofence relies on.</p>
-          <p><strong>Not yet measured.</strong> Field runs on the D170, stop distances on grass, radar detection of small objects. These come next and will be published the same way.</p>
+          <p><strong>Is the filter honest?</strong> Its average position NEES is <span class="num">2.06</span> against an ideal of 2. It reports the uncertainty it really has, which is what the geofence relies on.</p>
+          <p><strong>Every reachable state, checked.</strong> The supervisor's C code is model-checked: <span class="num">39,134</span> states and <span class="num">31</span> million transitions against 13 safety requirements, with no violations.</p>
+          <p><strong>Not yet measured.</strong> Field runs on the D170, real stopping distance on grass, and radar detection of small objects come next, published the same way.</p>
         </div>
       </div>
     </section>
 
-    <section class="panel" id="packet" aria-labelledby="packet-h">
-      <h2 id="packet-h">In the packet</h2>
+    <section class="section" id="repo" aria-labelledby="repo-h">
+      <div class="section-head">
+        <h2 id="repo-h">In the repository</h2>
+        <p class="lede">Everything needed to build, check or extend the kit.</p>
+      </div>
       <ul class="contents">
-        <li><h3>Main board</h3><p>Safety computer, navigation computer, two motor drivers and the stop chain on one board. Circuits written as code with electrical rule checks.</p><a href="https://github.com/poyrazbahcivan/furrow/tree/main/hardware">Netlists and BOM</a></li>
+        <li><h3>Main board</h3><p>Safety and navigation processors, two motor drivers and the stop chain. Circuits written as code with electrical rule checks.</p><a href="https://github.com/poyrazbahcivan/furrow/tree/main/hardware">Netlists and BOM</a></li>
         <li><h3>Handheld remote</h3><p>Two-contact e-stop, hold-to-run trigger, arm and pause. LoRa radio, about 47 hours per charge by calculation.</p><a href="https://github.com/poyrazbahcivan/furrow/tree/main/hardware/remote">Remote design</a></li>
-        <li><h3>Firmware</h3><p>Bare-metal safety supervisor, FreeRTOS navigation, signed updates only while parked.</p><a href="https://github.com/poyrazbahcivan/furrow/tree/main/firmware">Firmware source</a></li>
-        <li><h3>Simulator</h3><p>The same C++ core in a physics simulator with Monte Carlo, also in this page.</p><a href="https://github.com/poyrazbahcivan/furrow/tree/main/sim">Simulator source</a></li>
+        <li><h3>Firmware</h3><p>Bare-metal safety supervisor, FreeRTOS navigation, signed updates refused while mowing.</p><a href="https://github.com/poyrazbahcivan/furrow/tree/main/firmware">Firmware source</a></li>
+        <li><h3>Simulator</h3><p>The same C++ core in a physics simulator with Monte Carlo, and in this page.</p><a href="https://github.com/poyrazbahcivan/furrow/tree/main/sim">Simulator source</a></li>
       </ul>
     </section>
 
-    <section class="panel" id="origin" aria-labelledby="origin-h">
-      <h2 id="origin-h">Grown from Resurrected Rover</h2>
-      <p class="lede">Furrow is the 2024 Resurrected Rover rebuilt from first principles. The first version drove. It could not be trusted to stop.</p>
+    <section class="section" id="origin" aria-labelledby="origin-h">
+      <div class="section-head">
+        <h2 id="origin-h">From Resurrected Rover</h2>
+        <p class="lede">Furrow is the 2024 Resurrected Rover rebuilt from first principles. The first version drove. It could not be trusted to stop.</p>
+      </div>
       <table class="compare">
         <thead><tr><th scope="col"></th><th scope="col">Version 0, 2024</th><th scope="col">Furrow</th></tr></thead>
         <tbody>
           <tr><th scope="row">Drive pedal</th><td>Held down by a slow actuator, even with the power off</td><td>Latch that lets go whenever power drops</td></tr>
-          <tr><th scope="row">Safety</th><td>Inside the same Wi-Fi chip as everything else</td><td>Separate computer, own supply, two stop channels</td></tr>
+          <tr><th scope="row">Safety</th><td>Inside the same Wi-Fi chip as everything else</td><td>Separate processor, own supply, two stop channels</td></tr>
           <tr><th scope="row">Position</th><td>Hobby GPS, about two metres off, compass beside the engine</td><td>RTK with dual-antenna heading, centimetre level</td></tr>
           <tr><th scope="row">Paths</th><td>Zigzags a lawn tractor cannot turn into</td><td>Passes built from the tractor's real turning circle</td></tr>
         </tbody>
@@ -222,16 +256,16 @@
     <section class="close" aria-labelledby="close-h">
       <div>
         <h2 id="close-h">Every file is open</h2>
-        <p>Schematics, firmware, the simulator and the safety design. Build one, check the work, or report what breaks.</p>
+        <p>Schematics, firmware, the simulator and the safety case. Build one, check the work, or report what breaks.</p>
       </div>
       <div class="actions">
-        <a class="btn btn-primary" href="https://github.com/poyrazbahcivan/furrow">Get the design files</a>
-        <a class="btn btn-ghost" href="ops/">Open the ops console</a>
+        <a class="btn btn-primary" href="https://github.com/poyrazbahcivan/furrow">View the source</a>
+        <a class="btn" href="ops/">Open the ops console</a>
       </div>
     </section>
 
     <footer>
-      <p>Furrow is an independent open project by Poyraz Bahcivan. Not affiliated with or endorsed by John Deere; D170 is named only as the machine it was built on. Simulation results are labelled as such. Designed toward ISO 13849 Category 3, not certified.</p>
+      <p>Furrow is an independent open project by Poyraz Bahcivan. Not affiliated with or endorsed by Deere &amp; Company; the D170 is named only as the machine it was built on. Simulation results are labelled as such. Designed toward ISO 13849 category 3, not certified.</p>
       <button class="theme-toggle" id="theme" type="button">Theme: system</button>
     </footer>
   </div>

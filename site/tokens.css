@@ -1,0 +1,75 @@
+/* Furrow design tokens: "mission control". Graphite instrument surfaces, hairline rules, one cool
+   signal accent (cyan), IBM Plex Sans for words and IBM Plex Mono for live values only.
+   Shared by the site (styles.css) and the ops console (ops/ops.css). Follows the device theme;
+   a saved manual choice (data-theme) overrides it. */
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-style: normal;
+  font-weight: 100 700;
+  font-display: swap;
+  src: url("assets/fonts/ibm-plex-sans-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-style: normal;
+  font-weight: 100 700;
+  font-display: swap;
+  src: url("assets/fonts/ibm-plex-sans-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url("assets/fonts/ibm-plex-mono-400-latin.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 500; font-display: swap; src: url("assets/fonts/ibm-plex-mono-500-latin.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 600; font-display: swap; src: url("assets/fonts/ibm-plex-mono-600-latin.woff2") format("woff2"); }
+
+:root {
+  color-scheme: light dark;
+  --font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace;
+
+  /* Light: instrument white */
+  --bg: #f3f4f6;
+  --surface: #ffffff;
+  --raise: #eaedf1;
+  --ink: #0c0f13;
+  --muted: #4b5563;
+  --line: #d6dae0;
+  --line-strong: #aab1bb;
+  --accent: #0a7396;       /* cyan, 5.4:1 on white */
+  --accent-ink: #ffffff;
+  --accent-soft: #e2f3f8;
+  --ok: #157a3c;  --ok-soft: #e3f3e8;
+  --warn: #8a5800; --warn-soft: #fbf0d9;
+  --stop: #b8232a; --stop-soft: #fbe5e6;
+  --estop: #c8252c;        /* the e-stop control: same red in both themes, white text */
+
+  /* Map (canvas) */
+  --map-bg: #eef1f4; --map-grid: rgba(12, 15, 19, 0.07); --map-ink: #3b4450;
+  --lawn: #a3b89d; --cut: #cad6c6; --stripe-a: #d9e2d6; --stripe-b: #b8c8b3;
+  --bed: #c8beb3; --crown: #879f80; --trunk: #5a4636; --mower: #0c0f13; --path: #0a7396;
+
+  --radius: 8px;
+  --radius-s: 6px;
+  --hair: 1px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0a0c0f; --surface: #101318; --raise: #171b22; --ink: #e7ebf0; --muted: #9ba4b1;
+    --line: #232933; --line-strong: #3a424e; --accent: #3fd2f5; --accent-ink: #03141a; --accent-soft: #0c2630;
+    --ok: #4ad386; --ok-soft: #0f2618; --warn: #f2ae45; --warn-soft: #2b1f0a; --stop: #ff6b70; --stop-soft: #2e1113;
+    --map-bg: #0d1014; --map-grid: rgba(231, 235, 240, 0.05); --map-ink: #8b96a4;
+    --lawn: #16231b; --cut: #2a4532; --stripe-a: #3a6045; --stripe-b: #2c4c37;
+    --bed: #3b2f27; --crown: #0e1812; --trunk: #6d5642; --mower: #e7ebf0; --path: #3fd2f5;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0a0c0f; --surface: #101318; --raise: #171b22; --ink: #e7ebf0; --muted: #9ba4b1;
+  --line: #232933; --line-strong: #3a424e; --accent: #3fd2f5; --accent-ink: #03141a; --accent-soft: #0c2630;
+  --ok: #4ad386; --ok-soft: #0f2618; --warn: #f2ae45; --warn-soft: #2b1f0a; --stop: #ff6b70; --stop-soft: #2e1113;
+  --map-bg: #0d1014; --map-grid: rgba(231, 235, 240, 0.05); --map-ink: #8b96a4;
+  --lawn: #16231b; --cut: #2a4532; --stripe-a: #3a6045; --stripe-b: #2c4c37;
+  --bed: #3b2f27; --crown: #0e1812; --trunk: #6d5642; --mower: #e7ebf0; --path: #3fd2f5;
+}
+:root[data-theme="light"] { color-scheme: light; }
