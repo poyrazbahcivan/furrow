@@ -16,12 +16,14 @@ namespace furrow {
 struct CoverageParams {
   double toolWidth = 1.07;      // m, deck cut width (D170 42" deck)
   double overlap = 0.10;        // m, overlap between neighbouring passes
-  double minTurnRadius = 0.95;  // m, at the rear-axle reference point
+  double minTurnRadius = 1.20;  // m at the rear axle; D170 geometric minimum is 1.22/tan(0.90) = 0.97 m, +25 % margin for steering-rate limits
   int headlandPasses = 2;       // minimum; raised automatically if turns need more room
   double sweepAngle = -1;       // rad; < 0 selects automatically
   double noGoMargin = 0.35;     // m, inflation of no-go zones (half body overhang + margin)
   double step = 0.20;           // m, path sampling
   double turnCostMetres = 6.0;  // cost of one turn, used when choosing the sweep angle
+  double frontOverhang = 1.45;  // m, front bumper ahead of the rear-axle reference
+  double maxOverhang = 0.6;     // m the bumper may pass the lawn edge during turns (< fence margin)
   SpeedLimits speeds;
 };
 

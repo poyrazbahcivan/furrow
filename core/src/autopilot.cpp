@@ -3,11 +3,13 @@
 #include <algorithm>
 #include <cmath>
 
+#include "furrow/dubins.hpp"
+
 namespace furrow {
 
 Autopilot::Autopilot(const AutopilotConfig& c)
     : cfg_(c), ekf_(c.ekf), tracker_(c.geom, c.tracker), speedCtl_(c.speed), steerPid_(c.steerServo),
-      pedalPid_(c.pedalServo) {}
+      pedalPid_(c.pedalServo), detourTracker_(c.geom, c.tracker) {}
 
 void Autopilot::setMission(const Path* path, const Region* fence) {
   path_ = path;
@@ -68,7 +70,11 @@ void Autopilot::onGnss(const GnssSample& g) {
     }
     return;
   }
-  ekf_.updatePosition(static_cast<real>(g.e), static_cast<real>(g.n), static_cast<real>(g.sigma), g.tMeas);
+  // Float/single solutions under canopy carry decimetre biases. Calibrated odometry + gyro drift
+  // ~2 % of distance, so while the dead-reckoned uncertainty is still small we coast on it and
+  // only fall back to the degraded solution once dead reckoning is worse than it.
+  if (g.fix != GnssFix::Fixed && positionSigma() < cfg_.gnssDegradedSigma) return;
+  ekf_.updatePosition(static_cast<real>(g.e), static_cast<real>(g.n), static_cast<real>(g.sigma), g.tMeas, int(g.fix));
   if (g.hasHeading && g.fix == GnssFix::Fixed)
     ekf_.updateHeading(static_cast<real>(g.heading), static_cast<real>(g.headingSigma), g.tMeas);
 }
@@ -77,6 +83,10 @@ void Autopilot::onRadar(double t, const RadarTarget* targets, int n) {
   nTargets_ = std::min(n, 16);
   for (int i = 0; i < nTargets_; ++i) targets_[i] = targets[i];
   radarT_ = t;
+  double nearest;
+  const bool hit = ekf_.initialised() && obstacleInCorridor(pose(), &nearest, nullptr) && nearest < cfg_.obstacleSlow;
+  radarHits_ = static_cast<uint8_t>((radarHits_ << 1) | (hit ? 1 : 0));
+  ++radarFrames_;
 }
 
 Pose2 Autopilot::pose() const {
@@ -112,14 +122,20 @@ void Autopilot::stationaryBiasUpdate(double t) {
   }
 }
 
-bool Autopilot::obstacleInCorridor(double* nearest) const {
+bool Autopilot::obstacleInCorridor(const Pose2& p, double* nearest, Vec2* where) const {
   double best = 1e9;
   bool any = false;
   for (int i = 0; i < nTargets_; ++i) {
     const double x = targets_[i].range * std::cos(targets_[i].bearing);
     const double y = targets_[i].range * std::sin(targets_[i].bearing);
+    const Vec2 w = p.p + rotate(Vec2{cfg_.radarOffset + x, y}, p.heading);
+    // While detouring, the obstacle being avoided is known; the detour already clears it.
+    if (detouring_ && !escaping_ && norm(w - obsWorld_) < cfg_.detourObstacleRadius + 0.6) continue;
     if (x > 0 && std::fabs(y) < cfg_.corridorHalfWidth + 0.15 * x) {  // widening corridor for turns
-      best = std::min(best, x);
+      if (x < best) {
+        best = x;
+        if (where) *where = w;
+      }
       any = true;
     }
   }
@@ -127,7 +143,71 @@ bool Autopilot::obstacleInCorridor(double* nearest) const {
   return any;
 }
 
-AutopilotOutput Autopilot::step(double t, double wheelAngle, double pedalPos) {
+bool Autopilot::planTransitTo(const Pose2& from, double sTarget, const Vec2* obs, const Pose2* via) {
+  const double rObs = cfg_.detourObstacleRadius;
+  const double clear = rObs + cfg_.bodyHalfWidth + 0.25;  // centre-line clearance from an obstacle
+  const PathPoint q = path_->at(sTarget);
+  auto check = [&](const std::vector<Pose2>& samples) {
+    for (const auto& sp : samples) {
+      const Vec2 front = sp.p + unit(sp.heading) * cfg_.radarOffset;
+      if (obs && segmentDistance(sp.p, front, *obs) < clear) return false;
+      if (fence_ && (signedDistance(*fence_, sp.p).d < 0.3 || signedDistance(*fence_, front).d < 0.1)) return false;
+    }
+    return true;
+  };
+  // Shortest checked Dubins leg a -> b.
+  auto leg = [&](const Pose2& a, const Pose2& b, std::vector<Pose2>& out, std::vector<double>& curv) {
+    for (const auto& d : dubinsAll(a, b, cfg_.detourTurnRadius)) {
+      if (d.length() > 40) break;
+      curv.clear();
+      out = d.sampleAll(0.1, &curv);
+      if (check(out)) return true;
+    }
+    return false;
+  };
+  std::vector<Pose2> s1, s2;
+  std::vector<double> c1, c2;
+  const Pose2 goal{q.p, q.heading};
+  if (via) {
+    if (!leg(from, *via, s1, c1) || !leg(*via, goal, s2, c2)) return false;
+    s1.insert(s1.end(), s2.begin() + 1, s2.end());
+    c1.insert(c1.end(), c2.begin() + 1, c2.end());
+  } else if (!leg(from, goal, s1, c1)) {
+    return false;
+  }
+  detour_ = Path();
+  for (size_t i = 0; i < s1.size(); ++i) detour_.append(s1[i].p, s1[i].heading, c1[i], kFlagTransit);
+  SpeedLimits lim;
+  lim.vTransit = 0.8;
+  lim.vTurn = 0.6;
+  detour_.computeSpeedProfile(lim);
+  detourTracker_.setPath(&detour_);
+  rejoinS_ = sTarget;
+  if (obs) obsWorld_ = *obs;
+  return true;
+}
+
+bool Autopilot::planDetour(const Pose2& from, Vec2 obs) {
+  if (!path_) return false;
+  const double clear = cfg_.detourObstacleRadius + cfg_.bodyHalfWidth + 0.25;
+  const Projection po = path_->project(obs, path_->indexAt(tracker_.progress()), 12.0);
+  const double sEnd = std::min(path_->length(), po.s + 18.0);
+  // A Dubins path to a point straight ahead is the straight line itself, so go via a pose beside
+  // the obstacle (parallel to the path), trying both sides, nearest rejoin first.
+  const Vec2 n = perpLeft(unit(po.heading));
+  for (double s = std::max(po.s + clear + 1.0, tracker_.progress() + 1.0); s < sEnd; s += 0.5) {
+    const PathPoint q = path_->at(s);
+    if (norm(q.p - obs) < clear + 0.5) continue;
+    for (double side : {1.0, -1.0}) {
+      const Pose2 via{obs + n * (side * (clear + 0.3)), po.heading};
+      if (planTransitTo(from, s, &obs, &via)) return true;
+    }
+    if (planTransitTo(from, s, &obs, nullptr)) return true;
+  }
+  return false;
+}
+
+AutopilotOutput Autopilot::step(double t, double wheelAngle, double actuatorPos) {
   AutopilotOutput out;
   const double dt = lastT_ < 0 ? 0.01 : std::clamp(t - lastT_, 1e-4, 0.1);
   lastT_ = t;
@@ -152,7 +232,7 @@ AutopilotOutput Autopilot::step(double t, double wheelAngle, double pedalPos) {
         alignStarted_ = true;
       }
       double nearest;
-      const bool obst = obstacleInCorridor(&nearest) && nearest < cfg_.obstacleStop;
+      const bool obst = obstacleInCorridor(pose(), &nearest, nullptr) && nearest < cfg_.obstacleStop;
       if (obst || radarStale || !safety_.armed) break;
       steerCmd = 0;
       speedCmd = cfg_.alignSpeed;
@@ -174,7 +254,18 @@ AutopilotOutput Autopilot::step(double t, double wheelAngle, double pedalPos) {
     case Mode::Paused: {
       const Pose2 p = pose();
       const double v = ekf_.speed();
-      TrackerOutput tr = tracker_.update(p, v);
+      if (detouring_ && detourTracker_.update(p, v).done) {
+        detouring_ = false;
+        escaping_ = false;
+        skippedLength_ += 0;  // accounted when the escape was planned
+        tracker_.resumeAt(rejoinS_);
+      }
+      TrackerOutput tr = detouring_ ? detourTracker_.update(p, v) : tracker_.update(p, v);
+      if (detouring_) {
+        tr.cutting = false;  // blades off while going around an obstacle
+        tr.done = false;
+        tr.progress = tracker_.progress();
+      }
       out.xte = tr.xte;
       out.headingErr = tr.headingErr;
       out.progress = tr.progress;
@@ -189,7 +280,7 @@ AutopilotOutput Autopilot::step(double t, double wheelAngle, double pedalPos) {
       // Geofence on the rear axle and on the front of the machine (deck front edge).
       if (fence_) {
         const auto& P = ekf_.P();
-        const double lf = 1.7;
+        const double lf = cfg_.fenceFrontOffset;
         const double c = std::cos(p.heading), s = std::sin(p.heading);
         const Vec2 front = p.p + Vec2{c, s} * lf;
         // Covariance of the front point: J P J' with J = [I, d(front)/d(psi)].
@@ -213,20 +304,67 @@ AutopilotOutput Autopilot::step(double t, double wheelAngle, double pedalPos) {
 
       // Positioning quality.
       const double sig = positionSigma();
-      if (sig > cfg_.gnssDegradedSigma) pause_ |= kPauseGnss;
-      else if (sig < cfg_.gnssResumeSigma) pause_ &= static_cast<uint16_t>(~kPauseGnss);
+      const double pauseSigma = escaping_ ? cfg_.gnssEscapeSigma : cfg_.gnssDegradedSigma;
+      if (sig > pauseSigma) pause_ |= kPauseGnss;
+      else if (sig < cfg_.gnssResumeSigma || escaping_) pause_ &= static_cast<uint16_t>(~kPauseGnss);
+      if (sig > cfg_.gnssSlowSigma) vLim = std::min(vLim, escaping_ ? 0.4 : cfg_.gnssSlowSpeed);
+      if (pause_ & kPauseGnss) {
+        if (gnssPauseSince_ < 0) gnssPauseSince_ = t;
+        // Escape the RTK-poor zone: skip ahead to the first path point outside all known zones.
+        if (!escaping_ && t - gnssPauseSince_ > cfg_.gnssEscapeWait && std::fabs(v) < 0.05 && nPoorZones_ < 64) {
+          poorZones_[nPoorZones_++] = p.p;
+          const double s0 = tracker_.progress();
+          bool planned = false;
+          for (double s = s0 + 1.0; s < path_->length() && !planned; s += 0.5) {
+            const Vec2 q = path_->at(s).p;
+            bool outside = true;
+            for (int z = 0; z < nPoorZones_ && outside; ++z) outside = norm(q - poorZones_[z]) > cfg_.poorZoneRadius;
+            if (!outside) continue;
+            if (planTransitTo(p, s, nullptr)) {
+              planned = true;
+              skippedLength_ += s - s0;
+            }
+          }
+          if (planned) {
+            detouring_ = escaping_ = true;
+            pause_ &= static_cast<uint16_t>(~(kPauseGnss | kPauseBlocked));
+            gnssPauseSince_ = -1;
+          }
+        }
+        if (gnssPauseSince_ >= 0 && t - gnssPauseSince_ > cfg_.gnssBlockedTime) pause_ |= kPauseBlocked;
+      } else {
+        gnssPauseSince_ = -1;
+      }
 
       // Obstacles.
       double nearest = 1e9;
-      const bool obst = obstacleInCorridor(&nearest) || radarStale;
+      Vec2 where;
+      // M-of-N confirmation suppresses single-frame clutter at the cost of M frames of latency.
+      int hits = 0;
+      for (int b = 0; b < cfg_.radarConfirmN; ++b) hits += (radarHits_ >> b) & 1;
+      const bool confirmed = hits >= cfg_.radarConfirmM;
+      const bool obst = (confirmed && obstacleInCorridor(p, &nearest, &where)) || radarStale;
       if (radarStale) nearest = 0;
       if (obst && nearest < cfg_.obstacleStop) {
         pause_ |= kPauseObstacle;
         lastObstacleT_ = t;
+        if (obstacleSince_ < 0) obstacleSince_ = t;
+        // Persistent obstacle on the path: try a curvature-bounded detour around it.
+        if (!radarStale && t - obstacleSince_ > cfg_.detourWait && t - lastDetourTry_ > 3.0 && std::fabs(v) < 0.05) {
+          lastDetourTry_ = t;
+          if (planDetour(p, where)) {
+            detouring_ = true;
+            pause_ &= static_cast<uint16_t>(~(kPauseObstacle | kPauseBlocked));
+            obstacleSince_ = -1;
+          } else {
+            pause_ |= kPauseBlocked;
+          }
+        }
       } else if ((pause_ & kPauseObstacle) && t - lastObstacleT_ > cfg_.obstacleClearTime) {
-        pause_ &= static_cast<uint16_t>(~kPauseObstacle);
+        pause_ &= static_cast<uint16_t>(~(kPauseObstacle | kPauseBlocked));
+        obstacleSince_ = -1;
       }
-      if (obst && nearest < cfg_.obstacleSlow) {
+      if (obst && nearest < cfg_.obstacleSlow && !(pause_ & kPauseObstacle)) {
         const double k = std::clamp((nearest - cfg_.obstacleStop) / (cfg_.obstacleSlow - cfg_.obstacleStop), 0.0, 1.0);
         vLim *= 0.3 + 0.7 * k;
       }
@@ -245,6 +383,15 @@ AutopilotOutput Autopilot::step(double t, double wheelAngle, double pedalPos) {
         }
       } else {
         steerErrSince_ = -1;
+      }
+
+      // Do not cut forward until the blades are permitted and up to speed.
+      if (tr.cutting) {
+        if (!safety_.bladesPermitted) bladesOnSince_ = -1;
+        else if (bladesOnSince_ < 0) bladesOnSince_ = t;
+        if (bladesOnSince_ < 0 || t - bladesOnSince_ < cfg_.bladeSpinUp) vLim = 0;
+      } else {
+        bladesOnSince_ = -1;
       }
 
       if (pause_) {
@@ -286,9 +433,9 @@ AutopilotOutput Autopilot::step(double t, double wheelAngle, double pedalPos) {
   }
   out.pedalCmd = pedalTarget;
   if (safety_.armed) {
-    out.pedalDuty = pedalPid_.update(pedalTarget, pedalPos, dt);
+    out.pedalDuty = pedalPid_.update(pedalTarget, actuatorPos, dt);
   } else {
-    pedalPid_.reset(pedalPos, 0);
+    pedalPid_.reset(actuatorPos, 0);
     out.pedalDuty = 0;
   }
   return out;
