@@ -304,12 +304,12 @@ void netTask(void*) {
         "\"v\":%.2f,\"steer\":%.3f,\"pedal\":%.3f,\"xte\":%.3f,\"progress\":%.1f,\"length\":%.1f,"
         "\"fenceD\":%.2f,\"fenceP\":%.2e,\"blades\":%s,\"gnss\":{\"fix\":%u,\"sats\":%u,\"sigma\":%.3f},"
         "\"safety\":{\"ok\":%s,\"state\":%u,\"causes\":%u,\"outputs\":%u,\"supply_mv\":%u,\"tilt_cdeg\":%d,"
-        "\"remote_age_ms\":%u},\"loop_us\":%.0f,\"loop_max_us\":%.0f,\"target\":[%.2f,%.2f]}",
+        "\"remote_age_ms\":%u},\"rtcm_age_ms\":%u,\"loop_us\":%.0f,\"loop_max_us\":%.0f,\"target\":[%.2f,%.2f]}",
         t.t, unsigned(o.mode), o.pause, o.fault, t.pose.p.x, t.pose.p.y, t.pose.heading, t.sigma, t.speed,
         t.wheelAngle, t.pedalPos, o.xte, o.progress, t.pathLength, o.fenceDistance, o.fencePOut,
         o.reqBlades ? "true" : "false", unsigned(t.gnssFix), unsigned(t.gnssSats), t.gnssSigma,
         t.safety.valid ? "true" : "false", s.state, s.causes, s.outputs, s.supply_mv, s.tilt_cdeg,
-        s.remote_age_ms, t.loopUs, t.loopMaxUs, o.target.x, o.target.y);
+        s.remote_age_ms, unsigned(correctionAgeMs() > 999999u ? 999999u : correctionAgeMs()), t.loopUs, t.loopMaxUs, o.target.x, o.target.y);
     if (n <= 0 || n >= int(sizeof json)) continue;
     httpd_ws_frame_t f = {};
     f.type = HTTPD_WS_TYPE_TEXT;
