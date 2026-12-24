@@ -8,12 +8,13 @@ set -euo pipefail
 REPO=poyrazbahcivan/furrow
 
 # Create private and push, unless the repo already exists.
-if ! gh repo view "$REPO" >/dev/null 2>&1; then
-  gh repo create "$REPO" --private --source . --remote origin --push
-else
-  git remote get-url origin >/dev/null 2>&1 || git remote add origin "git@github.com:$REPO.git"
-  git push -u origin main
-fi
+# HTTPS through gh's login, so a custom SSH config cannot get in the way.
+gh repo view "$REPO" >/dev/null 2>&1 || gh repo create "$REPO" --private
+[ "$(gh repo view "$REPO" --json visibility -q .visibility)" = "PRIVATE" ] || echo "note: $REPO is not private"
+URL="https://github.com/$REPO.git"
+git remote get-url origin >/dev/null 2>&1 && git remote set-url origin "$URL" || git remote add origin "$URL"
+gh auth setup-git
+git push -u origin main
 
 gh repo edit "$REPO" \
   --description "Open-source autonomy retrofit for hydrostatic riding mowers: RTK + EKF, coverage planning, independent safety supervisor, model-checked." \
