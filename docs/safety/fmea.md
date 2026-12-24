@@ -27,6 +27,7 @@ marked done unless it is in the repository.
 | 18 | Application MCU | Wrong steering or speed command | Erratic path | Heartbeat stops on a hang; the geofence and current limits bound the rest. Not a stop-chain function | 6 | 3 | 4 | 72 | In firmware |
 | 19 | Tilt sensor | Silent, or I2C fault | Rollover not detected | No valid reading for 100 ms counts as tilted: stop | 9 | 2 | 1 | 18 | In firmware and tests |
 | 20 | Bumper | Switch fails open | Contact not detected | Not diagnosable in operation; pre-start test | 7 | 2 | 6 | 84 | **Action:** two-channel bumper (NC and NO) on the next revision |
+| 21 | Pedal actuator on the rocker pedal (D170) | Drives past neutral onto the heel (reverse) side | Machine reverses with no rear sensing | Mechanical neutral stop on the bracket: the actuator's retracted end cannot pass neutral; install check 4.3 | 9 | 1 | 2 | 18 | In design (ADR 0004) |
 
 Highest RPNs after mitigation: 14 (seat relay mirror contact), 20 (bumper single channel), 12 and
 18. Items 14 and 20 change hardware, so they belong to the next board revision. Items 4, 12, 13

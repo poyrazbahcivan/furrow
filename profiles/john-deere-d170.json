@@ -1,0 +1,24 @@
+{
+  "model": "John Deere D170",
+  "years": "2011-2017",
+  "transmission": { "value": "Tuff Torq K46 hydrostatic, single rocker pedal (toe forward, heel reverse, spring-centred to neutral)", "basis": "measured", "source": "owner's machine, 2026-12-24 (tractordata.com lists the K46 transmission)" },
+  "wheelbase": { "value": 1.22, "basis": "spec", "source": "48 in published wheelbase" },
+  "maxSteer": { "value": 0.90, "basis": "target", "source": "estimate from turning circle; measure with an angle gauge" },
+  "minTurnRadius": { "value": 1.20, "basis": "target", "source": "1.22 / tan(0.90) = 0.97 m geometric, plus 25% for steering-rate limits" },
+  "deckWidth": { "value": 1.07, "basis": "spec", "source": "42 in deck (54 in deck variant exists; use a separate profile)" },
+  "deckOffset": { "value": 0.62, "basis": "target", "source": "measure" },
+  "bumperOffset": { "value": 1.45, "basis": "target", "safety": true, "source": "measure" },
+  "halfWidth": { "value": 0.62, "basis": "target", "safety": true, "source": "measure" },
+  "vMaxFwd": { "value": 2.45, "basis": "spec", "safety": true, "source": "5.5 mph forward" },
+  "autoSpeedMax": { "value": 1.5, "basis": "target", "safety": true, "source": "kit cap, matches the simulated stop-distance runs" },
+  "stopDistance95": { "value": 0.86, "basis": "target", "safety": true, "source": "simulation only (results/mc_stop_estop_summary.json); measure on grass" },
+  "pedalSpringReturn": { "value": 0.08, "basis": "target", "safety": true, "source": "simulation parameter; measure with the bench rig" },
+  "steerTorquePeak": { "value": 15, "basis": "target", "source": "design target for motor sizing; measure with a torque wrench on the wheel nut" },
+  "lockToLockTurns": { "value": null, "basis": "target", "source": "count on the machine" },
+  "mounts": {
+    "steering": "column clamp below the wheel, motor drives a gear ring on the column",
+    "pedal": "actuator from the frame to the toe side of the rocker pedal through the latch; a mechanical stop at neutral keeps it from ever pressing the heel (reverse) side",
+    "antennas": "mast bar on a rear bracket (lawn tractors have no roll bar), antennas 1.0 m apart",
+    "bumper": "front bumper switch bar ahead of the front axle"
+  }
+}
