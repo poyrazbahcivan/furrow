@@ -24,6 +24,10 @@ void Ekf::init(real px, real py, real psi, real sigPos, real sigPsi, double t) {
   Pm_(2, 2) = sigPsi * sigPsi;
   Pm_(3, 3) = real(0.03 * 0.03);  // 3 % tyre radius uncertainty
   Pm_(4, 4) = real(0.01 * 0.01);  // 0.6 deg/s initial bias uncertainty
+  solution_ = 3;
+  corrSigma_ = P_.corrSigmaFixed;
+  corrTau_ = P_.corrTauFixed;
+  Pm_(5, 5) = Pm_(6, 6) = corrSigma_ * corrSigma_;
   t_ = t;
   init_ = true;
   rejects_ = 0;
@@ -54,6 +58,10 @@ void Ekf::propagate(Vec<N>& x, Mat<N, N>& P, const EkfInput& u, real dt) const {
   F(1, 3) = u.wheelSpeed * s * dt;
   F(1, 4) = -v * c * dt * dt * real(0.5);
   F(2, 4) = -dt;
+  const real phi = std::exp(-dt / corrTau_);
+  F(5, 5) = F(6, 6) = phi;
+  x(5, 0) *= phi;
+  x(6, 0) *= phi;
 
   // Process noise from continuous-time densities.
   const real av = std::fabs(v);
@@ -70,6 +78,7 @@ void Ekf::propagate(Vec<N>& x, Mat<N, N>& P, const EkfInput& u, real dt) const {
   Q(2, 2) = P_.gyroArw * P_.gyroArw * dt;
   Q(3, 3) = P_.scaleRw * P_.scaleRw * dt;
   Q(4, 4) = P_.gyroBiasRw * P_.gyroBiasRw * dt;
+  Q(5, 5) = Q(6, 6) = corrSigma_ * corrSigma_ * (1 - phi * phi);
 
   P = F * P * F.t() + Q;
   P.symmetrise();
@@ -132,7 +141,21 @@ EkfUpdateResult Ekf::applyUpdate(const Mat<M, 1>& innov, const Mat<M, N>& H, con
   return res;
 }
 
-EkfUpdateResult Ekf::updatePosition(real ex, real ey, real sigma, double tm) {
+void Ekf::setSolution(int sol) {
+  if (sol == solution_) return;
+  solution_ = sol;
+  corrSigma_ = sol >= 3 ? P_.corrSigmaFixed : sol == 2 ? P_.corrSigmaFloat : P_.corrSigmaSingle;
+  corrTau_ = sol >= 3 ? P_.corrTauFixed : sol == 2 ? P_.corrTauFloat : P_.corrTauSingle;
+  // A change of solution type is a discontinuity in the correlated error: restart its state.
+  x_(5, 0) = x_(6, 0) = 0;
+  for (int i = 0; i < N; ++i) {
+    Pm_(5, i) = Pm_(i, 5) = 0;
+    Pm_(6, i) = Pm_(i, 6) = 0;
+  }
+  Pm_(5, 5) = Pm_(6, 6) = corrSigma_ * corrSigma_;
+}
+
+EkfUpdateResult Ekf::updatePosition(real ex, real ey, real sigma, double tm, int solution) {
   EkfUpdateResult res;
   if (!init_) return res;
   const int k = findHistory(tm);
@@ -142,19 +165,27 @@ EkfUpdateResult Ekf::updatePosition(real ex, real ey, real sigma, double tm) {
     x_ = hist_[k].x;
     Pm_ = hist_[k].P;
   }
+  // A solution-type switch is applied at the measurement time, then re-propagated.
+  setSolution(solution);
+  // White part of the receiver's reported sigma.
+  const real wMin = solution >= 3 ? P_.whiteMinFixed : solution == 2 ? P_.whiteMinFloat : P_.whiteMinSingle;
+  const real sw2 = sigma * sigma - corrSigma_ * corrSigma_;
+  const real sigmaW = std::sqrt(sw2 > wMin * wMin ? sw2 : wMin * wMin);
   const real psi = x_(2, 0);
   const real c = std::cos(psi), s = std::sin(psi);
   const real lx = P_.leverX, ly = P_.leverY;
   Mat<2, 1> innov;
-  innov(0, 0) = ex - (x_(0, 0) + c * lx - s * ly);
-  innov(1, 0) = ey - (x_(1, 0) + s * lx + c * ly);
+  innov(0, 0) = ex - (x_(0, 0) + c * lx - s * ly + x_(5, 0));
+  innov(1, 0) = ey - (x_(1, 0) + s * lx + c * ly + x_(6, 0));
   Mat<2, N> H;
   H(0, 0) = 1;
   H(1, 1) = 1;
   H(0, 2) = -s * lx - c * ly;
   H(1, 2) = c * lx - s * ly;
+  H(0, 5) = 1;
+  H(1, 6) = 1;
   Mat<2, 2> R;
-  R(0, 0) = R(1, 1) = sigma * sigma;
+  R(0, 0) = R(1, 1) = sigmaW * sigmaW;
   res = applyUpdate(innov, H, R, P_.gateChi2Pos);
   if (res.accepted) {
     rejects_ = 0;
@@ -165,6 +196,7 @@ EkfUpdateResult Ekf::updatePosition(real ex, real ey, real sigma, double tm) {
     Pm_(0, 0) = Pm_(1, 1) = sigma * sigma * 4;
     Pm_(0, 1) = Pm_(1, 0) = 0;
     for (int i = 2; i < N; ++i) Pm_(0, i) = Pm_(i, 0) = Pm_(1, i) = Pm_(i, 1) = 0;
+    x_(5, 0) = x_(6, 0) = 0;
     rejects_ = 0;
     res.reinitialised = true;
   }

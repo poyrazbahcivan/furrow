@@ -90,6 +90,7 @@ class PathTracker {
   void setPath(const Path* path) { path_ = path; hint_ = 0; progress_ = 0; }
   void setParams(const TrackerParams& p) { p_ = p; }
   void resumeAt(double s) { progress_ = s; hint_ = path_ ? path_->indexAt(s) : 0; }
+  double progress() const { return progress_; }
   // pose = rear-axle pose; v = measured forward speed.
   TrackerOutput update(const Pose2& pose, double v);
 

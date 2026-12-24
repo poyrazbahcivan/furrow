@@ -148,7 +148,8 @@ int buildCells(std::vector<std::vector<Seg1D>>& lines) {
 
 class Builder {
  public:
-  Builder(const CoverageParams& p, const std::vector<Region>& clear) : P(p), clear_(clear) {}
+  Builder(const CoverageParams& p, const std::vector<Region>& clear, const std::vector<Region>& front)
+      : P(p), clear_(clear), front_(front) {}
 
   Path path;
   CoverageStats stats;
@@ -156,21 +157,39 @@ class Builder {
 
   void appendPose(Vec2 p, double h, double k, uint8_t flags) { path.append(p, h, k, flags); pose = {p, h}; }
 
+  // Shortest clearance-checked Dubins path from `from` to `to`; returns its length or -1.
+  double feasibleDubins(const Pose2& from, const Pose2& to, bool checkStart, std::vector<Pose2>* samplesOut,
+                        std::vector<double>* curvOut) const {
+    for (const auto& d : dubinsAll(from, to, P.minTurnRadius)) {
+      std::vector<double> curv;
+      auto samples = d.sampleAll(P.step, &curv);
+      bool ok = true;
+      for (size_t i = 1; i < samples.size() && ok; ++i)
+        if ((checkStart || double(i) * P.step > 2.0) &&
+            (!inAny(clear_, samples[i].p) ||
+             !inAny(front_, samples[i].p + unit(samples[i].heading) * P.frontOverhang)))
+          ok = false;
+      if (!ok) continue;
+      if (samplesOut) *samplesOut = std::move(samples);
+      if (curvOut) *curvOut = std::move(curv);
+      return d.length();
+    }
+    return -1;
+  }
+
   // Connect current pose to `to`. Returns true if a clearance-checked Dubins path was used.
   bool connect(const Pose2& to, uint8_t flags, bool checkStart = true) {
     if (path.empty()) {
       appendPose(pose.p, pose.heading, 0, flags);
     }
     if (norm(to.p - pose.p) < 1e-3 && std::fabs(wrapAngle(to.heading - pose.heading)) < 1e-3) return true;
-    for (const auto& d : dubinsAll(pose, to, P.minTurnRadius)) {
+    {
+      std::vector<Pose2> samples;
       std::vector<double> curv;
-      auto samples = d.sampleAll(P.step, &curv);
-      bool ok = true;
-      for (size_t i = 1; i < samples.size() && ok; ++i)
-        if ((checkStart || double(i) * P.step > 2.0) && !inAny(clear_, samples[i].p)) ok = false;
-      if (!ok) continue;
-      for (size_t i = 1; i < samples.size(); ++i) appendPose(samples[i].p, samples[i].heading, curv[i], flags);
-      return true;
+      if (feasibleDubins(pose, to, checkStart, &samples, &curv) >= 0) {
+        for (size_t i = 1; i < samples.size(); ++i) appendPose(samples[i].p, samples[i].heading, curv[i], flags);
+        return true;
+      }
     }
     // Fallback: shortest polyline through the clearance region (visibility graph).
     ++stats.transitFallbacks;
@@ -196,6 +215,7 @@ class Builder {
  private:
   const CoverageParams& P;
   const std::vector<Region>& clear_;
+  const std::vector<Region>& front_;
 
   bool segmentClear(Vec2 a, Vec2 b) const {
     for (const auto& r : clear_) {
@@ -337,7 +357,9 @@ CoveragePlan planCoverage(const Region& lawnIn, const std::vector<Ring>& noGo, c
   }
   plan.stats.sweepAngle = angle;
 
-  Builder B(P, clear);
+  // Region the front bumper may occupy: lawn grown by the allowed overhang, minus no-go zones.
+  const auto frontRegion = subtractRings(offsetRegions({lawn}, P.maxOverhang), noGo);
+  Builder B(P, clear, frontRegion);
   B.pose = start;
 
   // 4. Headland loops, outermost first. Outer boundary is driven clockwise and islands
@@ -364,12 +386,15 @@ CoveragePlan planCoverage(const Region& lawnIn, const std::vector<Ring>& noGo, c
         for (const auto& q : all) dMin = std::min(dMin, norm(q.p - B.pose.p));
         size_t entry = 0;
         double bestLen = 1e18;
-        for (size_t i = 0; i < all.size(); ++i) {
-          if (norm(all[i].p - B.pose.p) > dMin + 4.0) continue;
+        const bool check = !B.path.empty();
+        for (size_t i = 0; i < all.size(); i += 2) {
+          if (norm(all[i].p - B.pose.p) > dMin + 8.0) continue;
           DubinsPath dp;
           if (!dubinsShortest(B.pose, {all[i].p, all[i].heading}, P.minTurnRadius, &dp)) continue;
-          if (dp.length() < bestLen) {
-            bestLen = dp.length();
+          if (dp.length() >= bestLen) continue;  // cheap bound before the clearance check
+          const double L = B.feasibleDubins(B.pose, {all[i].p, all[i].heading}, check, nullptr, nullptr);
+          if (L >= 0 && L < bestLen) {
+            bestLen = L;
             entry = i;
           }
         }

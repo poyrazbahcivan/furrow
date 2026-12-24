@@ -31,6 +31,7 @@ enum PauseReason : uint16_t {
   kPauseGnss = 4,
   kPauseLost = 8,
   kPauseSafety = 16,   // safety supervisor not armed / motion not permitted
+  kPauseBlocked = 32,  // obstacle persists and no safe detour exists: operator needed
 };
 
 enum FaultReason : uint16_t {
@@ -51,14 +52,34 @@ struct AutopilotConfig {
   bool dualAntenna = true;
   double alignDistance = 2.5;    // m of straight driving for single-antenna heading init
   double alignSpeed = 0.4;       // m/s
-  double obstacleStop = 1.6;     // m, stop if an obstacle is in the corridor closer than this
-  double obstacleSlow = 4.5;     // m, slow down linearly from here
+  double obstacleStop = 2.0;     // m from the bumper; leaves room for a curvature-bounded sidestep
+  double obstacleSlow = 5.0;     // m, slow down linearly from here
   double corridorHalfWidth = 0.75;
   double obstacleClearTime = 2.0;// s clear before resuming
-  double gnssDegradedSigma = 0.10; // m, 1-sigma position beyond which we pause
-  double gnssResumeSigma = 0.05;   // m
+  // Positioning policy (1-sigma horizontal): normal below `gnssSlowSigma`; reduced speed up to
+  // `gnssDegradedSigma`; pause above it and resume below `gnssResumeSigma`; operator after
+  // `gnssBlockedTime` of continuous pause.
+  double gnssSlowSigma = 0.10;
+  double gnssSlowSpeed = 0.6;      // m/s
+  double gnssDegradedSigma = 0.25;
+  double gnssResumeSigma = 0.08;
+  double gnssBlockedTime = 30.0;   // s
+  // RTK-poor zone escape: after `gnssEscapeWait` paused, mark a disk of `poorZoneRadius` and
+  // transit (blades off, slow) to the next path point outside all known poor zones, allowing
+  // uncertainty up to `gnssEscapeSigma` while doing so. Skipped area is reported.
+  double gnssEscapeWait = 5.0;
+  double poorZoneRadius = 3.0;
+  double gnssEscapeSigma = 0.5;
   double steerFaultError = 0.25;   // rad sustained error -> steering fault
   double steerFaultTime = 1.5;     // s
+  double fenceFrontOffset = 1.45;  // m, bumper point checked against the fence
+  double bladeSpinUp = 2.0;        // s to wait after the PTO engages before cutting forward
+  double radarOffset = 1.45;       // m, radar position ahead of the rear axle
+  double detourWait = 8.0;         // s an obstacle must persist before detouring
+  double detourObstacleRadius = 0.5;  // m, assumed radius of an unknown obstacle
+  double bodyHalfWidth = 0.62;     // m
+  double detourTurnRadius = 1.1;   // m (> geometric minimum ~0.97 for tracking margin)
+  int radarConfirmM = 3, radarConfirmN = 5;  // M-of-N frames before an obstacle is believed
 };
 
 struct GnssSample {
@@ -113,8 +134,11 @@ class Autopilot {
   void onRadar(double t, const RadarTarget* targets, int n);
   void onSafety(const SafetyStatus& s) { safety_ = s; }
 
-  // Control step at a fixed rate (100 Hz). wheelAngle and pedalPos are actuator feedback.
-  AutopilotOutput step(double t, double wheelAngle, double pedalPos);
+  // Control step at a fixed rate (100 Hz). wheelAngle: road-wheel angle sensor. actuatorPos: the
+  // pedal actuator's own position feedback. The actuator is servoed on its own position (not the
+  // pedal's) because the fail-safe latch decouples them: when motion is not permitted the
+  // actuator is driven back to neutral, the only position where the latch can re-engage.
+  AutopilotOutput step(double t, double wheelAngle, double actuatorPos);
 
   const Ekf& ekf() const { return ekf_; }
   Mode mode() const { return mode_; }
@@ -123,7 +147,9 @@ class Autopilot {
 
  private:
   void stationaryBiasUpdate(double t);
-  bool obstacleInCorridor(double* nearest) const;
+  bool obstacleInCorridor(const Pose2& p, double* nearest, Vec2* where) const;
+  bool planDetour(const Pose2& from, Vec2 obs);
+  bool planTransitTo(const Pose2& from, double sTarget, const Vec2* obs, const Pose2* via = nullptr);
 
   AutopilotConfig cfg_;
   Ekf ekf_;
@@ -150,9 +176,32 @@ class Autopilot {
   // Obstacles (body-frame points from the latest radar frame)
   RadarTarget targets_[16];
   int nTargets_ = 0;
+  uint8_t radarHits_ = 0;  // bit history of "target in corridor" per radar frame
+  int radarFrames_ = 0;
   double lastObstacleT_ = -1e9;
   double radarT_ = -1e9;
   double steerErrSince_ = -1;
+  double bladesOnSince_ = -1;
+  double gnssPauseSince_ = -1;
+  // Obstacle detour
+  Path detour_;
+  PathTracker detourTracker_;
+  bool detouring_ = false;
+  double rejoinS_ = 0;
+  Vec2 obsWorld_;
+  double obstacleSince_ = -1, lastDetourTry_ = -1e9;
+  bool escaping_ = false;
+  Vec2 poorZones_[64];
+  int nPoorZones_ = 0;
+  double skippedLength_ = 0;
+
+ public:
+  bool detouring() const { return detouring_; }
+  bool escaping() const { return escaping_; }
+  int poorZoneCount() const { return nPoorZones_; }
+  const Vec2* poorZones() const { return poorZones_; }
+  double skippedLength() const { return skippedLength_; }
+  const Path& detourPath() const { return detour_; }
 };
 
 }  // namespace furrow
