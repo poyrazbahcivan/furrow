@@ -223,15 +223,17 @@ function connectKit(host, token) {
       if (!tl || Math.hypot(tl[0] - m.e, tl[1] - m.n) > 0.15) st.trail.push([m.e, m.n]);
       if (st.trail.length > 20000) st.trail.splice(0, 5000);
     } else if (m.ok === false) log(`Mower refused: ${m.error}`, "stop");
+    else if (m.ok && m.key) calCaptured(m);
     else if (m.ok && m.cmd && m.cmd !== "subscribe") log(`Mower accepted: ${m.cmd}`);
   };
   ws.onclose = () => { if (st.kit === kit) setLink("Disconnected", "stop"); };
   ws.onerror = () => setLink(location.protocol === "https:" ? "Blocked: open this console over http on the mower's network" : "Could not reach the mower", "stop");
 }
-function kitCommand(cmd) {
+function kitCommand(cmd, extra = {}) {
   const k = st.kit;
-  if (!k?.ws || k.ws.readyState !== 1) { log("Not connected to the mower", "stop"); return; }
-  k.ws.send(JSON.stringify({ token: k.token, cmd }));
+  if (!k?.ws || k.ws.readyState !== 1) { log("Not connected to the mower", "stop"); return false; }
+  k.ws.send(JSON.stringify({ token: k.token, cmd, ...extra }));
+  return true;
 }
 function setLink(text, tone) {
   $("link-text").textContent = text;
@@ -397,6 +399,27 @@ $("m-send").addEventListener("click", async (e) => {
   } catch (err) {
     missionError(`The mower did not accept it: ${err.message}.`);
   } finally { $("m-send").removeAttribute("aria-busy"); }
+});
+
+// ------------------------------------------------------------------ calibration (mower only)
+const CAL_NAMES = { wasL: "Steering full left", wasC: "Steering straight", wasR: "Steering full right", pedR: "Pedal heel down", pedN: "Pedal neutral", pedF: "Pedal toe down" };
+function calCaptured(m) {
+  const isPedal = m.key.startsWith("ped");
+  const mv = isPedal ? m.pedalMv : m.wasMv;
+  const out = $("cal-result"), num = document.createElement("span");
+  num.className = "num"; num.textContent = String(mv);
+  out.replaceChildren(`${CAL_NAMES[m.key] || m.key} captured at `, num, " mV");
+  log(`${CAL_NAMES[m.key] || m.key} captured at ${mv} mV`);
+  document.querySelector(`[data-cal="${m.key}"]`)?.setAttribute("aria-pressed", "true");
+}
+$("t-cal").onclick = () => {
+  const connected = st.source === "kit" && st.kit?.ws?.readyState === 1;
+  $("cal-result").textContent = connected ? "" : "Connect to the mower first: choose Mower at the top.";
+  document.querySelectorAll("[data-cal]").forEach((b) => { b.disabled = !connected; b.removeAttribute("aria-pressed"); });
+  $("cal-dialog").showModal();
+};
+document.querySelectorAll("[data-cal]").forEach((b) => {
+  b.addEventListener("click", () => { if (kitCommand("cal_capture", { key: b.dataset.cal })) $("cal-result").textContent = "Capturing"; });
 });
 
 // ------------------------------------------------------------------ main loop

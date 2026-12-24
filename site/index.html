@@ -91,7 +91,7 @@
             <tr><th scope="row">Drive</th><td>Actuator on the hydrostatic pedal, through a latch that lets go when power drops.</td></tr>
             <tr><th scope="row">Position</th><td>Two RTK antennas on a roof bar, plus a gyro and wheel ticks.</td></tr>
             <tr><th scope="row">Sensing</th><td>60 GHz radar on the front, a bumper below it.</td></tr>
-            <tr><th scope="row">Operator</th><td>Remote with e-stop, hold-to-run trigger, arm and pause.</td></tr>
+            <tr><th scope="row">Operator</th><td>Remote with e-stop, arm and pause; the mower stops within 300 ms if its link goes quiet. Optional hold-to-run.</td></tr>
           </table>
         </div>
         <div class="card">
@@ -231,7 +231,7 @@
       </div>
       <ul class="contents">
         <li><h3>Main board</h3><p>Safety and navigation processors, two motor drivers and the stop chain. Circuits written as code with electrical rule checks.</p><a href="https://github.com/poyrazbahcivan/furrow/tree/main/hardware">Netlists and BOM</a></li>
-        <li><h3>Handheld remote</h3><p>Two-contact e-stop, hold-to-run trigger, arm and pause. LoRa radio, about 47 hours per charge by calculation.</p><a href="https://github.com/poyrazbahcivan/furrow/tree/main/hardware/remote">Remote design</a></li>
+        <li><h3>Handheld remote</h3><p>Two-contact e-stop, arm, pause and an optional hold-to-run trigger. LoRa radio, about 47 hours per charge by calculation.</p><a href="https://github.com/poyrazbahcivan/furrow/tree/main/hardware/remote">Remote design</a></li>
         <li><h3>Firmware</h3><p>Bare-metal safety supervisor, FreeRTOS navigation, signed updates refused while mowing.</p><a href="https://github.com/poyrazbahcivan/furrow/tree/main/firmware">Firmware source</a></li>
         <li><h3>Simulator</h3><p>The same C++ core in a physics simulator with Monte Carlo, and in this page.</p><a href="https://github.com/poyrazbahcivan/furrow/tree/main/sim">Simulator source</a></li>
       </ul>
