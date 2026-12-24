@@ -25,3 +25,4 @@ results/mc_*.jsonl
 .impeccable/questions/
 .impeccable/mocks/
 .impeccable/hook.cache.json
+docs/brand/frames/

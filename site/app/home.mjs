@@ -1,6 +1,6 @@
 // Packet window: the real Furrow core (WebAssembly) planning and mowing the backyard scenario.
 import { loadFurrow, STATE, MODES, EVENTS } from "../sim/furrow.mjs";
-import { LawnPainter, LAWN } from "./lawn.mjs";
+import { LawnPainter, palette, onThemeChange, drawGrid, drawScale, drawScene, drawDrops, drawPlanAhead, drawMower } from "./lawn.mjs";
 
 const canvas = document.getElementById("field");
 const win = document.getElementById("window");
@@ -8,7 +8,8 @@ const ctx = canvas.getContext("2d");
 const el = (id) => document.getElementById(id);
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const COLORS = { ...LAWN, crown: "#3d6128", path: "#141414" };
+let pal = palette();
+onThemeChange(() => { pal = palette(); });
 const SPEEDS = [10, 40, 120];
 
 let sim, scenario, plan, pathS, painter, view;
@@ -41,95 +42,31 @@ function ring(pts) {
 function draw() {
   if (!view) return;
   const s = sim.state();
-  const lw = Math.max(1.5, view.k * 0.07);
-  ctx.fillStyle = COLORS.ground;
+  ctx.fillStyle = pal.mapBg;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-  // Lawn, then the coverage raster (flipped so north is up).
+  drawGrid(ctx, view, canvas.width, canvas.height, pal);
   ring(scenario.lawn.outer);
-  ctx.fillStyle = COLORS.grass;
+  ctx.fillStyle = pal.lawn;
   ctx.fill();
-  painter.paint(ctx, X, Y, view.k, sim.raster(), s[STATE.progress], s[STATE.sweepAngle], () => ring(scenario.lawn.outer));
-  ring(scenario.lawn.outer);
-  ctx.lineWidth = lw * 1.4;
-  ctx.strokeStyle = COLORS.ink;
-  ctx.stroke();
+  painter.paint(ctx, X, Y, view.k, sim.raster(), s[STATE.progress], s[STATE.sweepAngle], () => ring(scenario.lawn.outer), pal);
+  drawScene(ctx, X, Y, view, scenario, pal, ring);
+  drawDrops(ctx, X, Y, view, drops, pal);
+  if (!s[STATE.done]) drawPlanAhead(ctx, X, Y, view, plan.path, pathS, s[STATE.progress], 32, pal);
+  drawMower(ctx, X, Y, view, s[STATE.x], s[STATE.y], s[STATE.heading], pal);
+  drawScale(ctx, view, canvas.width, canvas.height, pal);
 
-  // Flower bed (no-go) and the tree: crown printed flat (the mower works around its keep-out under it), trunk dark.
-  for (const g of scenario.noGo) {
-    ring(g);
-    ctx.fillStyle = COLORS.bed;
-    ctx.fill();
-    ctx.lineWidth = lw;
-    ctx.stroke();
-  }
-  for (const o of scenario.obstacles) {
-    ctx.beginPath();
-    ctx.arc(X(o.p[0]), Y(o.p[1]), view.k * 3.2, 0, Math.PI * 2);
-    ctx.fillStyle = COLORS.crown;
-    ctx.fill();
-    ctx.lineWidth = lw * 0.8;
-    ctx.strokeStyle = COLORS.ink;
-    ctx.setLineDash([lw * 2, lw * 2]);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.beginPath();
-    ctx.arc(X(o.p[0]), Y(o.p[1]), Math.max(3, view.k * o.r), 0, Math.PI * 2);
-    ctx.fillStyle = COLORS.trunk;
-    ctx.fill();
-  }
-  for (const d of drops) {
-    ctx.beginPath();
-    ctx.arc(X(d[0]), Y(d[1]), Math.max(5, view.k * 0.3), 0, Math.PI * 2);
-    ctx.fillStyle = COLORS.packet;
-    ctx.fill();
-    ctx.lineWidth = lw;
-    ctx.strokeStyle = COLORS.ink;
-    ctx.stroke();
-  }
-
-  // The planned path, drawn ahead of the machine.
-  const prog = s[STATE.progress];
-  let i = 0;
-  while (i < pathS.length - 1 && pathS[i] < prog) i++;
-  ctx.beginPath();
-  let started = false;
-  for (let j = i; j < pathS.length && pathS[j] < prog + 32; j++) {
-    const x = plan.path[3 * j], y = plan.path[3 * j + 1];
-    if (!started) { ctx.moveTo(X(x), Y(y)); started = true; } else ctx.lineTo(X(x), Y(y));
-  }
-  ctx.lineWidth = lw;
-  ctx.setLineDash([lw * 2.5, lw * 2]);
-  ctx.strokeStyle = COLORS.path;
-  ctx.stroke();
-  ctx.setLineDash([]);
-
-  // The tractor: printed body in packet orange, ink outline, deck as a bar.
-  const x = s[STATE.x], y = s[STATE.y], hd = s[STATE.heading];
-  ctx.save();
-  ctx.translate(X(x), Y(y));
-  ctx.rotate(-hd);
-  ctx.scale(view.k, view.k);
-  ctx.lineWidth = lw / view.k;
-  ctx.strokeStyle = COLORS.ink;
-  ctx.fillStyle = COLORS.ink;
-  ctx.fillRect(0.38, -0.56, 0.5, 1.12);                       // deck
-  ctx.beginPath();
-  ctx.roundRect(-0.3, -0.45, 1.85, 0.9, 0.18);
-  ctx.fillStyle = COLORS.packet;
-  ctx.fill();
-  ctx.stroke();
-  ctx.fillStyle = COLORS.ink;
-  ctx.fillRect(1.15, -0.2, 0.3, 0.4);                         // hood: shows the heading
-  ctx.restore();
-
-  // Readouts
+  // Telemetry
   const mode = MODES[s[STATE.mode]] ?? "Idle";
-  el("r-mode").textContent = stopped ? "Stopped" : s[STATE.done] ? "Done" : mode === "Auto" ? "Mowing" : mode;
-  el("r-cov").textContent = `Cut ${(s[STATE.coverage] * 100).toFixed(1)}%`;
+  const word = stopped ? "Stopped" : s[STATE.done] ? "Done" : s[STATE.pause] ? "Paused" : mode === "Auto" ? "Mowing" : mode;
+  el("r-mode").textContent = word;
+  el("r-status").dataset.tone = stopped ? "stop" : word === "Mowing" || word === "Done" ? "ok" : word === "Paused" || word === "Aligning" ? "warn" : "idle";
+  el("r-cov").textContent = `${(s[STATE.coverage] * 100).toFixed(1)}%`;
   const t = Math.floor(s[STATE.t]);
   el("r-time").textContent = `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`;
-  el("r-fix").textContent = s[STATE.posSigma] < 0.05 ? "RTK fix" : "RTK float";
+  el("r-fix").textContent = s[STATE.posSigma] < 0.05 ? "RTK fixed" : "RTK float";
+  el("r-sigma").textContent = `${(s[STATE.posSigma] * 100).toFixed(1)} cm`;
+  el("r-xte").textContent = `${(Math.abs(s[STATE.xte]) * 100).toFixed(1)} cm`;
+  el("r-speed").textContent = `${Math.abs(s[STATE.speedCmd]).toFixed(2)} m/s`;
 }
 
 function frame(now) {
@@ -206,7 +143,7 @@ async function main() {
     if (!running && !stopped) setRunning(true);
   });
 
-  // Start mowing when the packet is on screen, unless the visitor prefers less motion.
+  // Start mowing when the simulator is on screen, unless the visitor prefers less motion.
   if (!reduceMotion) {
     new IntersectionObserver((entries, obs) => {
       if (entries[0].isIntersecting) { setRunning(true); obs.disconnect(); }

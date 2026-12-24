@@ -6,10 +6,12 @@
 <title>Furrow ops console</title>
 <meta name="description" content="Plan, run and watch a Furrow mower: live map, safety state, stop causes and mission upload.">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#ff5f00">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101318" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="../tokens.css">
 <link rel="stylesheet" href="ops.css">
 <script>
   try { const t = localStorage.getItem("furrow-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch {}
@@ -18,7 +20,7 @@
 <body>
 <header class="top">
   <a class="brand" href="../" aria-label="Furrow site">
-    <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#FF5F00"/><g fill="#141414"><rect x="14" y="14" width="36" height="8" rx="4"/><rect x="14" y="28" width="26" height="8" rx="4"/><rect x="14" y="42" width="8" height="8" rx="4"/></g></svg>
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="6" width="26" height="4.5" rx="2.25" fill="currentColor"/><rect x="3" y="13.75" width="18.5" height="4.5" rx="2.25" fill="currentColor"/><rect x="3" y="21.5" width="9.5" height="4.5" rx="2.25" style="fill: var(--accent)"/></svg>
     <span>Furrow ops</span>
   </a>
   <div class="source" role="radiogroup" aria-label="Connect to">
@@ -78,12 +80,12 @@
       <button class="tool" id="t-mission" type="button">Mission file</button>
     </div>
     <ul class="key" aria-label="Map key">
-      <li><i style="background:#86b75a"></i>Cut</li>
-      <li><i style="background:linear-gradient(90deg,#a3d072 50%,#6f9f45 50%)"></i>Stripes</li>
-      <li><i style="background:#4c7431"></i>To mow</li>
+      <li><i class="k-lawn"></i>To mow</li>
+      <li><i class="k-cut"></i>Cut</li>
+      <li><i class="k-stripe"></i>Stripes</li>
       <li><i class="k-plan"></i>Plan ahead</li>
-      <li><i style="background:#ff5f00"></i>Mower</li>
-      <li><i style="background:#3d6128;border-radius:50%"></i>Tree</li>
+      <li><i class="k-mower"></i>Mower</li>
+      <li><i class="k-tree"></i>Tree</li>
     </ul>
     <div class="canvas-wrap">
       <canvas id="map" aria-label="Map of the lawn, the planned path and the mower"></canvas>
