@@ -10,7 +10,9 @@ Hardware design files (hardware/: circuit scripts, netlists, BOMs, and future CA
   Copyright 2024-2026 Poyraz Bahcivan
 
 Third-party code keeps its own licence: third_party/ (KiCad libraries, CC-BY-SA 4.0 with the
-KiCad library exception) and Clipper2 (Boost Software License 1.0).
+KiCad library exception), Clipper2 (Boost Software License 1.0) and the IBM Plex Sans and
+IBM Plex Mono fonts in site/assets/fonts/ (Copyright IBM Corp., SIL Open Font License 1.1,
+LICENSES/OFL-1.1.txt).
 
 Furrow is not affiliated with or endorsed by Deere & Company. "John Deere" and "D170" name the
 machine the kit was first fitted to.
