@@ -170,7 +170,7 @@ void Simulator::sensorsAndControl() {
     const Event& e = sc_.events[nextEvent_++];
     if (e.type == "estop") { estopPressed_ = true; stopWatch_ = {t_, m_.distance, true}; }
     else if (e.type == "estop_release") estopPressed_ = false;
-    else if (e.type == "remote_loss") { remoteLost_ = true; stopWatch_ = {t_, m_.distance, true}; }
+    else if (e.type == "remote_loss") { remoteLost_ = true; remoteLostAt_ = t_; stopWatch_ = {t_, m_.distance, true}; }
     else if (e.type == "remote_restore") remoteLost_ = false;
     else if (e.type == "app_hang") { appHung_ = true; stopWatch_ = {t_, m_.distance, true}; }
     else if (e.type == "operator_pause") ap_.pause();
@@ -288,7 +288,8 @@ void Simulator::sensorsAndControl() {
   fsIn_.estop_a = fsIn_.estop_b = !estopPressed_;
   fsIn_.bumper = bump;
   fsIn_.remote_estop = false;
-  fsIn_.remote_hb_age_ms = remoteLost_ ? 1000 : 50;
+  // Heartbeat age grows from the last frame, so the 300 ms link timeout is part of the stop.
+  fsIn_.remote_hb_age_ms = remoteLost_ ? static_cast<uint16_t>(std::min(60000.0, 50 + (t_ - remoteLostAt_) * 1000)) : 50;
   fsIn_.remote_deadman = true;
   fsIn_.app_hb_age_ms = static_cast<uint16_t>(std::min(60000.0, (t_ - lastAppFrame_) * 1000));
   fsIn_.app_req_motion = apOut_.reqMotion;

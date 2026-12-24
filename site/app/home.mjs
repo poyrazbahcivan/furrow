@@ -1,5 +1,6 @@
 // Packet window: the real Furrow core (WebAssembly) planning and mowing the backyard scenario.
 import { loadFurrow, STATE, MODES, EVENTS } from "../sim/furrow.mjs";
+import { LawnPainter, LAWN } from "./lawn.mjs";
 
 const canvas = document.getElementById("field");
 const win = document.getElementById("window");
@@ -7,17 +8,12 @@ const ctx = canvas.getContext("2d");
 const el = (id) => document.getElementById(id);
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const COLORS = {
-  ground: "#e9e4d6", grass: "#4c7431", cutA: "#9ccb6c", cutB: "#7fb052", ink: "#141414",
-  bed: "#8a5a3b", crown: "rgba(45, 83, 40, 0.42)", trunk: "#3b2a1c", packet: "#ff5f00", path: "#141414",
-};
+const COLORS = { ...LAWN, crown: "#3d6128", path: "#141414" };
 const SPEEDS = [10, 40, 120];
 
-let sim, scenario, plan, pathS, shade, prevRaster, view;
+let sim, scenario, plan, pathS, painter, view;
 let running = false, speedIdx = 1, stopped = false, last = 0, drops = [];
 
-function hex(c) { const n = parseInt(c.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
-const RGB = { grass: hex(COLORS.grass), a: hex(COLORS.cutA), b: hex(COLORS.cutB) };
 
 function fit() {
   const r = canvas.getBoundingClientRect();
@@ -36,32 +32,6 @@ function fit() {
 const X = (x) => view.ox + view.k * x;
 const Y = (y) => view.oy - view.k * y;
 
-function rasterCanvas() {
-  const { w, h } = plan.raster;
-  const off = rasterCanvas.c ??= new OffscreenCanvas(w, h);
-  const octx = rasterCanvas.ctx ??= off.getContext("2d");
-  const img = rasterCanvas.img ??= octx.createImageData(w, h);
-  const r = sim.raster(), m = plan.raster.mask, s = sim.state();
-  const sweep = s[STATE.sweepAngle];
-  // Stripes: a straight pass (within 20 degrees of the sweep direction) lays the grass its way and
-  // overwrites what was there, as a real deck does; turns and transits only shade grass not yet cut.
-  const c = Math.cos(s[STATE.heading] - sweep);
-  const side = c >= 0 ? 1 : 2;
-  const straight = Math.abs(c) > 0.94;
-  const d = img.data;
-  for (let i = 0; i < r.length; i++) {
-    if (r[i] !== prevRaster[i] && (straight || !shade[i])) shade[i] = side;
-    prevRaster[i] = r[i];
-    // Raster row 0 is the southern edge; the image is drawn flipped below.
-    const o = i * 4;
-    if (!m[i]) { d[o + 3] = 0; continue; }
-    const c = shade[i] === 1 ? RGB.a : shade[i] === 2 ? RGB.b : RGB.grass;
-    d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255;
-  }
-  octx.putImageData(img, 0, 0);
-  return off;
-}
-
 function ring(pts) {
   ctx.beginPath();
   pts.forEach(([x, y], i) => (i ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y))));
@@ -79,19 +49,13 @@ function draw() {
   ring(scenario.lawn.outer);
   ctx.fillStyle = COLORS.grass;
   ctx.fill();
-  const { w, h, cell, ox, oy } = plan.raster;
-  ctx.save();
-  ctx.imageSmoothingEnabled = false;
-  ctx.translate(X(ox), Y(oy));
-  ctx.scale(view.k * cell, -view.k * cell);
-  ctx.drawImage(rasterCanvas(), 0, 0, w, h);
-  ctx.restore();
+  painter.paint(ctx, X, Y, view.k, sim.raster(), s[STATE.progress], s[STATE.sweepAngle], () => ring(scenario.lawn.outer));
   ring(scenario.lawn.outer);
   ctx.lineWidth = lw * 1.4;
   ctx.strokeStyle = COLORS.ink;
   ctx.stroke();
 
-  // Flower bed (no-go) and the tree: crown printed as a translucent wash, trunk as the real obstacle.
+  // Flower bed (no-go) and the tree: crown printed flat (the mower works around its keep-out under it), trunk dark.
   for (const g of scenario.noGo) {
     ring(g);
     ctx.fillStyle = COLORS.bed;
@@ -191,8 +155,7 @@ function reset() {
   for (let j = 1; j < pathS.length; j++) {
     pathS[j] = pathS[j - 1] + Math.hypot(plan.path[3 * j] - plan.path[3 * j - 3], plan.path[3 * j + 1] - plan.path[3 * j - 2]);
   }
-  shade = new Uint8Array(plan.raster.w * plan.raster.h);
-  prevRaster = new Uint8Array(shade.length);
+  painter = new LawnPainter(plan);
   drops = [];
   setStopped(false);
   fit();

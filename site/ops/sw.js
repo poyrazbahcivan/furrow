@@ -1,7 +1,7 @@
 // Offline cache for the ops console: in the yard there is usually no internet, only the mower's Wi-Fi.
-const CACHE = "furrow-ops-v1";
+const CACHE = "furrow-ops-v2";
 const ASSETS = ["./", "index.html", "ops.css", "ops.mjs", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png",
-  "../favicon.svg", "../sim/furrow.mjs", "../sim/furrow.wasm", "../sim/backyard.json",
+  "../favicon.svg", "../app/lawn.mjs", "../sim/furrow.mjs", "../sim/furrow.wasm", "../sim/backyard.json",
   "../assets/fonts/archivo-latin.woff2", "../assets/fonts/jetbrains-mono-latin.woff2"];
 self.addEventListener("install", (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting())));
 self.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
