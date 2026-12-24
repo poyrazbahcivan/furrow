@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "furrow/geometry.hpp"
+#include "furrow/mission.hpp"
 #include "furrow_sim/sim.hpp"
 
 using namespace furrow;
@@ -20,6 +21,7 @@ std::vector<float> g_path;      // x, y, flags per point
 std::vector<uint8_t> g_mask;    // 1 where a raster cell is mowable
 long g_maskCells = 0;
 std::string g_text;             // last string returned to JS
+std::vector<uint8_t> g_mission; // last encoded mission (FRWM v1)
 double g_state[32];
 }  // namespace
 
@@ -88,6 +90,7 @@ __attribute__((export_name("furrow_state"))) const double* furrow_state() {
   s[21] = fs.drive_a && fs.drive_b; s[22] = fs.pto; s[23] = fs.pedal_hold;
   s[24] = g_sim->plan().stats.mowableArea; s[25] = g_sim->plan().stats.pathLength;
   s[26] = g_sim->plan().stats.estimatedTime; s[27] = o.fencePOut;
+  s[28] = g_sim->plan().stats.sweepAngle;
   return g_state;
 }
 
@@ -129,6 +132,21 @@ __attribute__((export_name("furrow_metrics_json"))) const char* furrow_metrics_j
   g_text = g_sim ? metricsToJson(g_sim->metrics(), g_sim->scenario()) : "{}";
   return g_text.c_str();
 }
+
+// Encode the current plan and keep-in fence as an FRWM v1 mission (the format the kit's /mission
+// endpoint accepts), anchored at the surveyed origin. Returns the byte count; 0 on failure.
+__attribute__((export_name("furrow_mission"))) int furrow_mission(double latDeg, double lonDeg, double h) {
+  if (!g_sim || !g_sim->plan().error.empty()) return 0;
+  Mission m;
+  m.origin = {latDeg, lonDeg, h};
+  m.path = g_sim->plan().path;
+  m.fence = g_sim->fence();
+  g_mission = encodeMission(m);
+  Mission check;
+  if (!decodeMission(g_mission.data(), g_mission.size(), check, &g_text)) return 0;
+  return int(g_mission.size());
+}
+__attribute__((export_name("furrow_mission_ptr"))) const uint8_t* furrow_mission_ptr() { return g_mission.data(); }
 
 __attribute__((export_name("furrow_text"))) const char* furrow_text() { return g_text.c_str(); }
 }

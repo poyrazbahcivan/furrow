@@ -1,0 +1,19 @@
+{
+  "detector": {
+    "ignoreRules": [
+      "nested-cards"
+    ],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "nested-cards",
+        "value": "*",
+        "files": [
+          "site/index.html"
+        ],
+        "createdAt": "2026-12-24T13:33:46.186Z",
+        "reason": "The seed packet is the world: its printed picture window (the live simulator) is part of the one object, not a card in a card. Packet back panels use rules, not boxes."
+      }
+    ]
+  }
+}

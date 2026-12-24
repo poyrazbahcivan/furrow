@@ -170,6 +170,7 @@ class Simulator {
   void clearObstacles() { sc_.obstacles.clear(); }
   const Autopilot& autopilot() const { return ap_; }
   bool done() const { return done_; }
+  const Region& fence() const { return fence_; }
 
  private:
   void physicsStep(double dt);
