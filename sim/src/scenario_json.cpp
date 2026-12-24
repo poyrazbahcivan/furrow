@@ -67,6 +67,7 @@ Scenario parseScenario(const std::string& text) {
   return s;
 }
 
+#ifndef FURROW_NO_FILES
 Scenario loadScenario(const std::string& path) {
   std::ifstream f(path);
   if (!f) throw std::runtime_error("cannot open " + path);
@@ -74,6 +75,7 @@ Scenario loadScenario(const std::string& path) {
   ss << f.rdbuf();
   return parseScenario(ss.str());
 }
+#endif
 
 std::string metricsToJson(const Metrics& m, const Scenario& s) {
   json j;
