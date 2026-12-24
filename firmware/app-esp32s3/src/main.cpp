@@ -20,6 +20,7 @@ void setup() {
   esp_task_wdt_reconfigure(&wdt);
   fw::startTasks();
   fw::startNetwork();
+  fw::startCorrections();
   // Reaching here with tasks running counts as a good boot for rollback purposes.
   esp_ota_mark_app_valid_cancel_rollback();
 }

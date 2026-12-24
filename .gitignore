@@ -26,3 +26,6 @@ results/mc_*.jsonl
 .impeccable/mocks/
 .impeccable/hook.cache.json
 docs/brand/frames/
+docs/film/*.webm
+rtk_pairing_local.h
+.pio/

@@ -42,9 +42,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/cache@v4
-        with: { path: ~/.platformio, key: pio-${{ hashFiles('firmware/app-esp32s3/platformio.ini') }} }
+        with: { path: ~/.platformio, key: pio-${{ hashFiles('firmware/*/platformio.ini') }} }
       - run: pip install platformio
       - run: pio run -d firmware/app-esp32s3
+      - run: pio run -d firmware/base-esp32s3
   hardware:
     name: circuits as code (SKiDL ERC, pin map, footprints)
     runs-on: ubuntu-24.04
@@ -54,7 +55,7 @@ jobs:
       - run: tools/fetch_kicad_libs.sh
       - name: generate netlists, fail on any ERC error or warning
         run: |
-          for b in main-board/furrow_main remote/furrow_remote; do
+          for b in main-board/furrow_main remote/furrow_remote base-station/furrow_base; do
             .venv/bin/python hardware/$b.py | tee gen.txt
             ! grep -E "ERC (ERROR|WARNING)" gen.txt
           done

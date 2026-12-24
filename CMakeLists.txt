@@ -21,7 +21,7 @@ target_compile_options(furrow_safety PRIVATE -Wall -Wextra -Wconversion $<$<BOOL
 
 set(CORE_SRC core/src/geometry.cpp core/src/dubins.cpp core/src/path.cpp core/src/coverage.cpp
   core/src/ekf.cpp core/src/control.cpp core/src/geofence.cpp core/src/geodesy.cpp core/src/autopilot.cpp
-  core/src/nmea.cpp core/src/mmwave.cpp core/src/mission.cpp)
+  core/src/nmea.cpp core/src/mmwave.cpp core/src/mission.cpp core/src/rtcm.cpp)
 add_library(furrow_core STATIC ${CORE_SRC})
 target_include_directories(furrow_core PUBLIC core/include)
 target_link_libraries(furrow_core PUBLIC clipper2 furrow_safety)

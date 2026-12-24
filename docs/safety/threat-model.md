@@ -29,6 +29,7 @@ override a stop.
 | T8 | Information disclosure | Read the yard map or telemetry from Wi-Fi | Token required for all API routes; WPA2 with a per-kit passphrase generated on first boot; at most 2 stations | The telemetry WebSocket is unencrypted inside WPA2; acceptable for yard data |
 | T9 | Elevation | Compromise the application MCU through the HTTP parser | Fixed-size buffers, bounds-checked mission decoder (fuzzed by `test_mission`: 3,649 checks, including truncated and corrupted files) | Worst case equals a malicious application: it can request motion and stop the machine. It cannot arm (C4) |
 | T10 | Repudiation | "The machine started by itself" | Event log with stop causes in the console; the supervisor status carries the cause bits | Logs live on the ESP32 and the console, so they are not tamper-evident |
+| T11 | Spoofing, tampering | Broadcast false RTK corrections so the kit believes it is somewhere else and drives past the fence | Corrections are signed with SipHash-2-4 under a separate base-station key (`furrow::rtcm`), counters reject replays within a session, the reassembled frame must pass CRC-24Q, and an unpaired kit ignores corrections entirely. The geofence still uses the filter's uncertainty, and the bumper and radar do not depend on GNSS | A replay of an old session after a base reboot is accepted by the link and must be rejected by the receiver's correction-age limit; GNSS signal spoofing (fake satellites) is out of scope for the link and needs receiver-level detection |
 
 ## Production checklist (security)
 

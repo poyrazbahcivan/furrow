@@ -8,11 +8,13 @@ starts from that netlist (`Pcbnew > File > Import > Netlist`).
 |---|---|---|---|
 | FMB-1 main board | `main-board/furrow_main.py` | `furrow_main.net`, `bom.csv` | 193 parts, 71 BOM lines |
 | FRM-1 handheld remote | `remote/furrow_remote.py` | `furrow_remote.net`, `bom.csv` | 41 parts, 27 BOM lines |
+| FBS-1 RTK base station | `base-station/furrow_base.py` | `furrow_base.net`, `bom.csv` | 19 parts, 14 BOM lines |
 
 ```sh
 tools/fetch_kicad_libs.sh                         # KiCad 10 symbols at the pinned commit
 .venv/bin/python hardware/main-board/furrow_main.py
 .venv/bin/python hardware/remote/furrow_remote.py
+.venv/bin/python hardware/base-station/furrow_base.py
 .venv/bin/python tools/check_pinmap.py           # firmware pin maps vs. netlists: 71 checks
 python3 tools/check_footprints.py                # every footprint exists in KiCad's library
 ```
