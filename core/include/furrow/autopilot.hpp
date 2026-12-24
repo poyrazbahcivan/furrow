@@ -54,7 +54,10 @@ struct AutopilotConfig {
   double alignSpeed = 0.4;       // m/s
   double obstacleStop = 2.0;     // m from the bumper; leaves room for a curvature-bounded sidestep
   double obstacleSlow = 5.0;     // m, slow down linearly from here
-  double corridorHalfWidth = 0.75;
+  // Radar tracks are point reflectors of unknown size: the corridor is the body half-width
+  // (0.62 m) plus a 0.35 m object radius and 0.08 m margin.
+  double corridorHalfWidth = 1.05;
+  double sideClearance = 0.30;     // m, beside the body: a track closer than this stops motion
   double obstacleClearTime = 2.0;// s clear before resuming
   // Positioning policy (1-sigma horizontal): normal below `gnssSlowSigma`; reduced speed up to
   // `gnssDegradedSigma`; pause above it and resume below `gnssResumeSigma`; operator after
@@ -80,6 +83,13 @@ struct AutopilotConfig {
   double bodyHalfWidth = 0.62;     // m
   double detourTurnRadius = 1.1;   // m (> geometric minimum ~0.97 for tracking margin)
   int radarConfirmM = 3, radarConfirmN = 5;  // M-of-N frames before an obstacle is believed
+  // World-frame obstacle tracks: detections within `trackGate` of a track update it; a track is
+  // confirmed after M hits in the last N frames and then held for `trackHold` s even when the
+  // radar loses it (near-field blind zone, FOV edge in turns). Clutter does not repeat in the
+  // world frame, so it never confirms.
+  double trackGate = 0.6;      // m
+  double trackHold = 15.0;     // s
+  double trackMaxRange = 8.0;  // m, ignore detections beyond this for tracking
 };
 
 struct GnssSample {
@@ -176,8 +186,16 @@ class Autopilot {
   // Obstacles (body-frame points from the latest radar frame)
   RadarTarget targets_[16];
   int nTargets_ = 0;
-  uint8_t radarHits_ = 0;  // bit history of "target in corridor" per radar frame
+  struct Track {
+    Vec2 p;
+    uint8_t hist = 0;  // per-frame hit bits, newest in bit 0
+    bool confirmed = false;
+    double lastSeen = -1e9;
+  };
+  Track tracks_[32];
+  int nTracks_ = 0;
   int radarFrames_ = 0;
+  void updateTracks(double t);
   double lastObstacleT_ = -1e9;
   double radarT_ = -1e9;
   double steerErrSince_ = -1;
@@ -197,6 +215,11 @@ class Autopilot {
 
  public:
   bool detouring() const { return detouring_; }
+  int confirmedTracks() const {
+    int c = 0;
+    for (int i = 0; i < nTracks_; ++i) c += tracks_[i].confirmed;
+    return c;
+  }
   bool escaping() const { return escaping_; }
   int poorZoneCount() const { return nPoorZones_; }
   const Vec2* poorZones() const { return poorZones_; }

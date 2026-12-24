@@ -7,9 +7,18 @@
 
 namespace furrow {
 
+namespace {
+// Detours are slow, tight manoeuvres next to a known obstacle: always pure pursuit, which degrades
+// gracefully with steering lag (Stanley's front-axle error term does not).
+TrackerParams detourTrackerParams(TrackerParams p) {
+  p.type = TrackerType::PurePursuit;
+  return p;
+}
+}  // namespace
+
 Autopilot::Autopilot(const AutopilotConfig& c)
     : cfg_(c), ekf_(c.ekf), tracker_(c.geom, c.tracker), speedCtl_(c.speed), steerPid_(c.steerServo),
-      pedalPid_(c.pedalServo), detourTracker_(c.geom, c.tracker) {}
+      pedalPid_(c.pedalServo), detourTracker_(c.geom, detourTrackerParams(c.tracker)) {}
 
 void Autopilot::setMission(const Path* path, const Region* fence) {
   path_ = path;
@@ -83,10 +92,55 @@ void Autopilot::onRadar(double t, const RadarTarget* targets, int n) {
   nTargets_ = std::min(n, 16);
   for (int i = 0; i < nTargets_; ++i) targets_[i] = targets[i];
   radarT_ = t;
-  double nearest;
-  const bool hit = ekf_.initialised() && obstacleInCorridor(pose(), &nearest, nullptr) && nearest < cfg_.obstacleSlow;
-  radarHits_ = static_cast<uint8_t>((radarHits_ << 1) | (hit ? 1 : 0));
   ++radarFrames_;
+  if (ekf_.initialised()) updateTracks(t);
+}
+
+void Autopilot::updateTracks(double t) {
+  const Pose2 p = pose();
+  for (int k = 0; k < nTracks_; ++k) tracks_[k].hist = static_cast<uint8_t>(tracks_[k].hist << 1);
+  for (int i = 0; i < nTargets_; ++i) {
+    if (targets_[i].range > cfg_.trackMaxRange) continue;
+    const double x = targets_[i].range * std::cos(targets_[i].bearing);
+    const double y = targets_[i].range * std::sin(targets_[i].bearing);
+    const Vec2 w = p.p + rotate(Vec2{cfg_.radarOffset + x, y}, p.heading);
+    int best = -1;
+    double bd = cfg_.trackGate;
+    for (int k = 0; k < nTracks_; ++k) {
+      const double d = norm(w - tracks_[k].p);
+      if (d < bd) { bd = d; best = k; }
+    }
+    if (best < 0) {
+      if (nTracks_ == 32) {  // evict the stalest unconfirmed (or stalest) track
+        int ev = 0;
+        for (int k = 1; k < 32; ++k)
+          if ((tracks_[k].confirmed < tracks_[ev].confirmed) ||
+              (tracks_[k].confirmed == tracks_[ev].confirmed && tracks_[k].lastSeen < tracks_[ev].lastSeen))
+            ev = k;
+        best = ev;
+      } else {
+        best = nTracks_++;
+      }
+      tracks_[best] = Track{w, 0, false, t};
+    }
+    Track& tr = tracks_[best];
+    if (!(tr.hist & 1)) {
+      tr.p = tr.p + (w - tr.p) * 0.3;  // smooth the position estimate
+      tr.hist |= 1;
+    }
+    tr.lastSeen = t;
+    int hits = 0;
+    for (int b = 0; b < cfg_.radarConfirmN; ++b) hits += (tr.hist >> b) & 1;
+    if (hits >= cfg_.radarConfirmM) tr.confirmed = true;
+  }
+  // Drop expired tracks: unconfirmed ones once out of the M-of-N window, confirmed after the hold.
+  int n = 0;
+  for (int k = 0; k < nTracks_; ++k) {
+    const Track& tr = tracks_[k];
+    const bool keep = tr.confirmed ? (t - tr.lastSeen < cfg_.trackHold) : (tr.hist & ((1u << cfg_.radarConfirmN) - 1)) != 0;
+    if (keep) tracks_[n++] = tr;
+  }
+  nTracks_ = n;
 }
 
 Pose2 Autopilot::pose() const {
@@ -123,15 +177,31 @@ void Autopilot::stationaryBiasUpdate(double t) {
 }
 
 bool Autopilot::obstacleInCorridor(const Pose2& p, double* nearest, Vec2* where) const {
+  // Uses confirmed world-frame tracks, so an obstacle stays known inside the radar's blind zone.
   double best = 1e9;
   bool any = false;
-  for (int i = 0; i < nTargets_; ++i) {
-    const double x = targets_[i].range * std::cos(targets_[i].bearing);
-    const double y = targets_[i].range * std::sin(targets_[i].bearing);
-    const Vec2 w = p.p + rotate(Vec2{cfg_.radarOffset + x, y}, p.heading);
+  const Vec2 radar = p.p + unit(p.heading) * cfg_.radarOffset;
+  for (int k = 0; k < nTracks_; ++k) {
+    if (!tracks_[k].confirmed) continue;
+    const Vec2 w = tracks_[k].p;
     // While detouring, the obstacle being avoided is known; the detour already clears it.
-    if (detouring_ && !escaping_ && norm(w - obsWorld_) < cfg_.detourObstacleRadius + 0.6) continue;
-    if (x > 0 && std::fabs(y) < cfg_.corridorHalfWidth + 0.15 * x) {  // widening corridor for turns
+    const Vec2 b = rotate(w - radar, -p.heading);  // body frame, origin at the radar
+    // While detouring, the obstacle being avoided is expected close by; only a near-contact stops.
+    if (detouring_ && !escaping_ && norm(w - obsWorld_) < cfg_.detourObstacleRadius + 0.6) {
+      const bool contact = b.x > -cfg_.radarOffset - 0.3 && b.x < 0.6 &&
+                           std::fabs(b.y) < cfg_.bodyHalfWidth + cfg_.detourObstacleRadius + 0.05;
+      if (contact) {
+        best = 0;
+        if (where) *where = w;
+        any = true;
+      }
+      continue;
+    }
+    const bool ahead = b.x >= 0 && std::fabs(b.y) < cfg_.corridorHalfWidth + 0.15 * b.x;  // widens for turns
+    const bool beside = b.x < 0 && b.x > -cfg_.radarOffset - 0.3 &&
+                        std::fabs(b.y) < cfg_.bodyHalfWidth + cfg_.sideClearance + cfg_.detourObstacleRadius;
+    if (ahead || beside) {
+      const double x = std::max(0.0, b.x);
       if (x < best) {
         best = x;
         if (where) *where = w;
@@ -339,11 +409,8 @@ AutopilotOutput Autopilot::step(double t, double wheelAngle, double actuatorPos)
       // Obstacles.
       double nearest = 1e9;
       Vec2 where;
-      // M-of-N confirmation suppresses single-frame clutter at the cost of M frames of latency.
-      int hits = 0;
-      for (int b = 0; b < cfg_.radarConfirmN; ++b) hits += (radarHits_ >> b) & 1;
-      const bool confirmed = hits >= cfg_.radarConfirmM;
-      const bool obst = (confirmed && obstacleInCorridor(p, &nearest, &where)) || radarStale;
+      // Tracks are M-of-N confirmed in the world frame (see updateTracks).
+      const bool obst = obstacleInCorridor(p, &nearest, &where) || radarStale;
       if (radarStale) nearest = 0;
       if (obst && nearest < cfg_.obstacleStop) {
         pause_ |= kPauseObstacle;

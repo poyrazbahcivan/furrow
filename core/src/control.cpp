@@ -113,7 +113,17 @@ TrackerOutput PathTracker::update(const Pose2& pose, double v) {
   } else {
     // Stanley on the front axle.
     const Vec2 front = pose.p + unit(pose.heading) * g_.wheelbase;
-    Projection pf = path.project(front, hint_, 4.0);
+    // Project the front axle only onto the stretch just ahead of the rear-axle progress, so tight
+    // Dubins loops (radius ~ wheelbase) cannot alias it onto a neighbouring leg.
+    Projection pf = path.project(front, hint_, g_.wheelbase + 1.0);
+    if (pf.s < progress_ || pf.s > progress_ + g_.wheelbase + 1.0) {
+      size_t h = hint_;
+      const PathPoint q = path.at(std::min(path.length(), progress_ + g_.wheelbase), &h);
+      pf.point = q.p;
+      pf.heading = q.heading;
+      pf.curvature = q.curvature;
+      pf.lateral = cross(unit(q.heading), front - q.p);
+    }
     const double eF = pf.lateral;
     const double he = wrapAngle(pf.heading - pose.heading);
     const double ff = std::atan(g_.wheelbase * pf.curvature);
