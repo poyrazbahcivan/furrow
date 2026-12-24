@@ -213,6 +213,7 @@ class Simulator {
   double nextGnss_ = 0, nextRadar_ = 0, nextCtl_ = 0, nextLog_ = 0, nextPaint_ = 0;
   // Operator / environment state
   bool estopPressed_ = false, remoteLost_ = false, appHung_ = false, ackPulse_ = false;
+  double remoteLostAt_ = 0;  // last remote frame before the link dropped (s)
   double ackT_ = -1;
   double lastAppFrame_ = 0;
   size_t nextEvent_ = 0;

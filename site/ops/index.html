@@ -26,6 +26,7 @@
     <button type="button" role="radio" aria-checked="false" data-source="kit">Mower</button>
   </div>
   <p class="link" id="link"><span class="dot" aria-hidden="true"></span><span id="link-text">Simulator ready</span></p>
+  <button class="theme-toggle" id="theme" type="button">Theme: system</button>
 </header>
 
 <main class="layout">
@@ -56,7 +57,7 @@
       <div><dt>Position</dt><dd id="v-fix">RTK fix</dd></div>
       <div><dt>Speed</dt><dd><span class="num" id="v-speed">0.00</span> m/s</dd></div>
       <div><dt>Steering</dt><dd><span class="num" id="v-steer">0.0</span>°</dd></div>
-      <div><dt>Off line</dt><dd><span class="num" id="v-xte">0.00</span> m</dd></div>
+      <div><dt>Off path</dt><dd><span class="num" id="v-xte">0.00</span> m</dd></div>
       <div><dt>To fence</dt><dd><span class="num" id="v-fence">0.0</span> m</dd></div>
       <div><dt>Cut</dt><dd><span class="num" id="v-cov">0.0</span>%</dd></div>
       <div><dt>Run time</dt><dd><span class="num" id="v-time">0:00</span></dd></div>
@@ -76,6 +77,14 @@
       <button class="tool" id="t-speed" type="button">Sim speed 10x</button>
       <button class="tool" id="t-mission" type="button">Mission file</button>
     </div>
+    <ul class="key" aria-label="Map key">
+      <li><i style="background:#86b75a"></i>Cut</li>
+      <li><i style="background:linear-gradient(90deg,#a3d072 50%,#6f9f45 50%)"></i>Stripes</li>
+      <li><i style="background:#4c7431"></i>To mow</li>
+      <li><i class="k-plan"></i>Plan ahead</li>
+      <li><i style="background:#ff5f00"></i>Mower</li>
+      <li><i style="background:#3d6128;border-radius:50%"></i>Tree</li>
+    </ul>
     <div class="canvas-wrap">
       <canvas id="map" aria-label="Map of the lawn, the planned path and the mower"></canvas>
       <p class="map-hint" id="map-hint" hidden></p>

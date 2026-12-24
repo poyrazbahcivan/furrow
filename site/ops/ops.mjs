@@ -2,6 +2,7 @@
 //   sim: the real Furrow core in WebAssembly, with a simulated remote;
 //   kit: the mower's own WebSocket telemetry (firmware/app-esp32s3/src/net.cpp), commands and /mission.
 import { loadFurrow, STATE, EVENTS } from "../sim/furrow.mjs";
+import { LawnPainter, LAWN } from "../app/lawn.mjs";
 
 const $ = (id) => document.getElementById(id);
 const canvas = $("map");
@@ -18,8 +19,7 @@ const CAUSE = [[1, "e-stop pressed on the machine"], [2, "e-stop pressed on the 
   [8192, "drive switch welded or open"], [16384, "self test failed"]];
 const bits = (v, table) => table.filter(([b]) => v & b).map(([, s]) => s);
 
-const COLORS = { ground: "#e9e4d6", grass: "#4c7431", cutA: "#9ccb6c", cutB: "#7fb052", ink: "#141414",
-  bed: "#8a5a3b", crown: "rgba(45,83,40,0.42)", trunk: "#3b2a1c", packet: "#ff5f00", trail: "#141414", draft: "#ff5f00" };
+const COLORS = { ...LAWN, crown: "#3d6128", trail: "#141414", draft: "#ff5f00" };
 const SPEEDS = [1, 10, 40];
 
 // ------------------------------------------------------------------ shared state
@@ -142,30 +142,6 @@ const X = (x) => st.view.ox + st.view.k * x;
 const Y = (y) => st.view.oy - st.view.k * y;
 function ring(pts) { ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y)))); ctx.closePath(); }
 
-const hex = (c) => { const n = parseInt(c.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
-const RGB = { grass: hex(COLORS.grass), a: hex(COLORS.cutA), b: hex(COLORS.cutB) };
-function rasterImage(s) {
-  const { w, h, mask } = st.plan.raster;
-  if (!st.off || st.off.width !== w) { st.off = new OffscreenCanvas(w, h); st.octx = st.off.getContext("2d"); st.img = st.octx.createImageData(w, h); }
-  const r = sim.raster(), d = st.img.data;
-  // Shade newly cut cells by the direction the deck crossed them: alternating passes give the stripes.
-  // Stripes: a straight pass (within 20 degrees of the sweep direction) lays the grass its way and
-  // overwrites what was there, as a real deck does; turns and transits only shade grass not yet cut.
-  const c = Math.cos(s.heading - s.sweep);
-  const side = c >= 0 ? 1 : 2;
-  const straight = Math.abs(c) > 0.94;
-  for (let i = 0; i < r.length; i++) {
-    if (r[i] !== st.prev[i] && (straight || !st.shade[i])) st.shade[i] = side;
-    st.prev[i] = r[i];
-    const o = i * 4;
-    if (!mask[i]) { d[o + 3] = 0; continue; }
-    const c = st.shade[i] === 1 ? RGB.a : st.shade[i] === 2 ? RGB.b : RGB.grass;
-    d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255;
-  }
-  st.octx.putImageData(st.img, 0, 0);
-  return st.off;
-}
-
 function draw(s) {
   if (!st.view) return;
   const lw = Math.max(1.5, st.view.k * 0.07);
@@ -187,11 +163,8 @@ function draw(s) {
   ring(st.scenario.lawn.outer);
   ctx.fillStyle = COLORS.grass; ctx.fill();
   if (st.source === "sim" && st.plan) {
-    const { w, h, cell, ox, oy } = st.plan.raster;
-    ctx.save(); ctx.imageSmoothingEnabled = false;
-    ctx.translate(X(ox), Y(oy)); ctx.scale(st.view.k * cell, -st.view.k * cell);
-    ctx.drawImage(rasterImage(s), 0, 0, w, h);
-    ctx.restore();
+    if (st.painterPlan !== st.plan) { st.painter = new LawnPainter(st.plan); st.painterPlan = st.plan; }
+    st.painter.paint(ctx, X, Y, st.view.k, sim.raster(), s ? s.progress : 0, s ? s.sweep : 0, () => ring(st.scenario.lawn.outer));
   }
   ring(st.scenario.lawn.outer);
   ctx.lineWidth = lw * 1.4; ctx.strokeStyle = COLORS.ink; ctx.stroke();
@@ -209,14 +182,16 @@ function draw(s) {
     const p = st.plan.path, n = p.length / 3;
     ctx.beginPath();
     for (let j = 0; j < n; j += 2) (j ? ctx.lineTo(X(p[3 * j]), Y(p[3 * j + 1])) : ctx.moveTo(X(p[0]), Y(p[1])));
-    ctx.lineWidth = 1 * st.view.dpr; ctx.strokeStyle = "rgba(20,20,20,0.22)"; ctx.stroke();
+    ctx.lineWidth = 1 * st.view.dpr; ctx.strokeStyle = "rgba(20,20,20,0.3)"; ctx.stroke();
     if (s) {
       let i = 0; while (i < n - 1 && st.pathS[i] < s.progress) i++;
       ctx.beginPath(); let first = true;
       for (let j = i; j < n && st.pathS[j] < s.progress + 30; j++) {
         first ? ctx.moveTo(X(p[3 * j]), Y(p[3 * j + 1])) : ctx.lineTo(X(p[3 * j]), Y(p[3 * j + 1])); first = false;
       }
-      ctx.lineWidth = lw; ctx.setLineDash([lw * 2.5, lw * 2]); ctx.strokeStyle = COLORS.ink; ctx.stroke(); ctx.setLineDash([]);
+      // Plan ahead: a paper-coloured casing under the ink dashes so it reads on every green.
+      ctx.lineWidth = lw * 2.6; ctx.strokeStyle = COLORS.ground; ctx.stroke();
+      ctx.lineWidth = lw * 1.3; ctx.setLineDash([lw * 2.5, lw * 2]); ctx.strokeStyle = COLORS.ink; ctx.stroke(); ctx.setLineDash([]);
     }
   }
   // Kit source: the driven track.
@@ -247,8 +222,6 @@ function loadScenario(sc) {
   const p = st.plan.path, n = p.length / 3;
   st.pathS = new Float32Array(n);
   for (let j = 1; j < n; j++) st.pathS[j] = st.pathS[j - 1] + Math.hypot(p[3 * j] - p[3 * j - 3], p[3 * j + 1] - p[3 * j - 2]);
-  st.shade = new Uint8Array(st.plan.raster.w * st.plan.raster.h);
-  st.prev = new Uint8Array(st.shade.length);
   st.drops = []; st.running = false;
   st.last = { mode: -1, safety: -1, pause: 0, fault: 0, causes: 0 };
   clearLog();
@@ -480,3 +453,16 @@ async function main() {
 main().catch((e) => { setLink("Simulator failed to load", "stop"); console.error(e); });
 
 if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(() => {});
+
+// Theme: follows the device until the operator picks one here (shared with the site).
+{
+  const btn = $("theme"), order = ["system", "light", "dark"];
+  let theme = document.documentElement.dataset.theme || "system";
+  btn.textContent = `Theme: ${theme}`;
+  btn.onclick = () => {
+    theme = order[(order.indexOf(theme) + 1) % order.length];
+    if (theme === "system") { delete document.documentElement.dataset.theme; try { localStorage.removeItem("furrow-theme"); } catch {} }
+    else { document.documentElement.dataset.theme = theme; try { localStorage.setItem("furrow-theme", theme); } catch {} }
+    btn.textContent = `Theme: ${theme}`;
+  };
+}

@@ -30,6 +30,7 @@
   --warn: #7a4a00;
   --warn-bg: #ffe7bf;
   --stop: #b3160c;
+  --estop: #c21d12;
   --stop-bg: #ffdcd6;
   --font: "Archivo", system-ui, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, monospace;
@@ -92,11 +93,9 @@ h2 { font-size: 0.9375rem; font-weight: 700; margin: 0 0 0.5rem; }
 .btn.primary { background: var(--packet); color: var(--on-packet); border-color: var(--packet); }
 .btn.primary:hover:not(:disabled) { background: #e65500; }
 .btn.primary:active:not(:disabled) { background: #cc4c00; }
-.btn.stop { background: var(--stop); border-color: var(--stop); color: #fff; }
-:root:not([data-theme="light"]) .btn.stop { color: #141414; }
-@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .btn.stop { color: #fff; } }
-:root[data-theme="light"] .btn.stop { color: #fff; }
-.btn.stop:hover:not(:disabled), .btn.stop:active:not(:disabled) { background: var(--stop); filter: brightness(0.9); }
+.btn.stop { background: var(--estop); border-color: var(--estop); color: #fff; }   /* same red in both themes */
+.btn.stop:hover:not(:disabled), .btn.stop:active:not(:disabled) { background: var(--estop); filter: brightness(0.9); }
+.btn.primary:disabled { background: transparent; border-color: var(--line); color: var(--muted); opacity: 1; }
 .btn[aria-busy="true"] { opacity: 0.7; cursor: progress; }
 
 .controls { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 0.5rem; }
@@ -113,7 +112,7 @@ h2 { font-size: 0.9375rem; font-weight: 700; margin: 0 0 0.5rem; }
 .values dt { font-size: 0.8125rem; font-weight: 600; color: var(--muted); }
 .values dd { margin: 0; font-weight: 700; font-size: 1.0625rem; }
 
-.log ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.1rem; max-height: 14rem; overflow: auto; }
+.log ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.1rem; }
 .log li { display: grid; grid-template-columns: 3.4rem 1fr; gap: 0.5rem; font-size: 0.9375rem; padding: 0.3rem 0; border-bottom: 1px solid var(--line); }
 .log time { font: 500 0.8125rem/1.6 var(--mono); color: var(--muted); }
 .log li[data-tone="stop"] span { color: var(--stop); font-weight: 700; }
@@ -145,6 +144,12 @@ dialog label.check input { width: 20px; height: 20px; accent-color: var(--packet
 .dialog-actions { display: flex; justify-content: flex-end; gap: 0.5rem; flex-wrap: wrap; }
 
 /* ------------------------------------------------------------- responsive */
+.theme-toggle { flex: none; align-self: center; min-height: 40px; padding: 0.45rem 0.9rem; border-radius: var(--pill); border: 2px solid var(--rule); background: none; color: var(--ink); font: 600 0.875rem/1 var(--font); cursor: pointer; }
+.key { list-style: none; margin: 0; padding: 0.5rem 1rem; display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; font-size: 0.8125rem; font-weight: 600; color: var(--muted); border-bottom: 1px solid var(--line); }
+.key li { display: inline-flex; align-items: center; gap: 0.4rem; }
+.key i { width: 0.9rem; height: 0.9rem; border-radius: 3px; outline: 1px solid color-mix(in srgb, var(--ink) 25%, transparent); }
+.key i.k-plan { height: 0; width: 1.2rem; border-top: 3px dashed var(--ink); outline: 0; border-radius: 0; }
+
 @media (max-width: 860px) {
   body { height: auto; }
   .layout { grid-template-columns: 1fr; }
@@ -158,12 +163,14 @@ dialog label.check input { width: 20px; height: 20px; accent-color: var(--packet
   .log { margin-bottom: 2rem; }
   .canvas-wrap { flex: none; height: auto; aspect-ratio: 4 / 3; }
   .top { flex-wrap: wrap; }
-  .link { flex-basis: 100%; margin: 0; }
-  .log ol { max-height: none; }
+  .link { flex: 1 1 auto; margin: 0; }  /* second header row: link status left, theme pill right */
+  .theme-toggle { min-height: 36px; padding: 0.35rem 0.8rem; }
 }
 @media (max-width: 420px) {
   .controls { grid-template-columns: 1fr 1fr; }
   .controls .primary { grid-column: 1 / -1; }
   .brand span { display: none; }
+  .top { row-gap: 0.4rem; }
+  .key { flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
