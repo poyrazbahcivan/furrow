@@ -42,3 +42,4 @@
 /Regulator_Linear.kicad_symdir/AP2204K-1.5.kicad_sym
 /Regulator_Linear.kicad_symdir/MCP1700x-300xxTT.kicad_sym
 /Transistor_FET.kicad_symdir/Q_NMOS_GSD.kicad_sym
+/74xGxx.kicad_symdir/74LVC1G08.kicad_sym

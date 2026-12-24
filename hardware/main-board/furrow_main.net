@@ -13,7 +13,7 @@
         (company)
         (rev)
         (date)
-        (source "../../furrow_main.py")
+        (source "furrow_main.py")
         (comment
           (number "1")
           (value ""))
@@ -798,12 +798,12 @@
       (tstamps "83624d67-3a6f-5524-897e-8b70e39727c3"))
     (comp
       (ref "C36")
-      (value "10nF")
+      (value "100nF")
       (description "Unpolarized capacitor")
       (footprint "Capacitor_SMD:C_0603_1608Metric")
       (fields
         (field
-          (name "MPN") "generic X7R 10nF")
+          (name "MPN") "generic X7R 100nF")
         (field
           (name "Description") "Unpolarized capacitor")
         (field
@@ -850,25 +850,25 @@
       (tstamps "a44c6131-94f0-55c4-a73a-c1de6dd4270a"))
     (comp
       (ref "C38")
-      (value "470uF 35V")
-      (description "Polarized capacitor")
-      (footprint "Capacitor_THT:CP_Radial_D10.0mm_P5.00mm")
+      (value "10nF")
+      (description "Unpolarized capacitor")
+      (footprint "Capacitor_SMD:C_0603_1608Metric")
       (fields
         (field
-          (name "MPN") "Panasonic EEU-FR1V471")
+          (name "MPN") "generic X7R 10nF")
         (field
-          (name "Description") "Polarized capacitor")
+          (name "Description") "Unpolarized capacitor")
         (field
-          (name "Footprint") "Capacitor_THT:CP_Radial_D10.0mm_P5.00mm")
+          (name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
         (field
           (name "Datasheet"))
         (field
           (name "SKiDL Tag") "C38")
         (field
-          (name "SKiDL Line") "../lib.py:49"))
+          (name "SKiDL Line") "../lib.py:40"))
       (libsource
         (lib "Device")
-        (part "C_Polarized"))
+        (part "C"))
       (sheetpath
         (names "/")
         (tstamps "/"))
@@ -928,25 +928,25 @@
       (tstamps "6f9a1813-19d4-5d20-adea-8868e7232e30"))
     (comp
       (ref "C40")
-      (value "4.7uF 50V")
-      (description "Unpolarized capacitor")
-      (footprint "Capacitor_SMD:C_1210_3225Metric")
+      (value "470uF 35V")
+      (description "Polarized capacitor")
+      (footprint "Capacitor_THT:CP_Radial_D10.0mm_P5.00mm")
       (fields
         (field
-          (name "MPN") "generic X7R 4.7uF 50V")
+          (name "MPN") "Panasonic EEU-FR1V471")
         (field
-          (name "Description") "Unpolarized capacitor")
+          (name "Description") "Polarized capacitor")
         (field
-          (name "Footprint") "Capacitor_SMD:C_1210_3225Metric")
+          (name "Footprint") "Capacitor_THT:CP_Radial_D10.0mm_P5.00mm")
         (field
           (name "Datasheet"))
         (field
           (name "SKiDL Tag") "C40")
         (field
-          (name "SKiDL Line") "../lib.py:40"))
+          (name "SKiDL Line") "../lib.py:49"))
       (libsource
         (lib "Device")
-        (part "C"))
+        (part "C_Polarized"))
       (sheetpath
         (names "/")
         (tstamps "/"))
@@ -980,16 +980,16 @@
       (tstamps "08a233c1-abca-559f-8668-0056abdb63f7"))
     (comp
       (ref "C42")
-      (value "10uF")
+      (value "4.7uF 50V")
       (description "Unpolarized capacitor")
-      (footprint "Capacitor_SMD:C_0805_2012Metric")
+      (footprint "Capacitor_SMD:C_1210_3225Metric")
       (fields
         (field
-          (name "MPN") "generic X7R 10uF")
+          (name "MPN") "generic X7R 4.7uF 50V")
         (field
           (name "Description") "Unpolarized capacitor")
         (field
-          (name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
+          (name "Footprint") "Capacitor_SMD:C_1210_3225Metric")
         (field
           (name "Datasheet"))
         (field
@@ -1006,16 +1006,16 @@
       (tstamps "1127ba1a-defa-5237-854a-b409d3cffa50"))
     (comp
       (ref "C43")
-      (value "100nF")
+      (value "10uF")
       (description "Unpolarized capacitor")
-      (footprint "Capacitor_SMD:C_0603_1608Metric")
+      (footprint "Capacitor_SMD:C_0805_2012Metric")
       (fields
         (field
-          (name "MPN") "generic X7R 100nF")
+          (name "MPN") "generic X7R 10uF")
         (field
           (name "Description") "Unpolarized capacitor")
         (field
-          (name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
+          (name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
         (field
           (name "Datasheet"))
         (field
@@ -1058,12 +1058,12 @@
       (tstamps "fbd153b5-b1a1-5ae4-b6ca-ac21a3d94c6e"))
     (comp
       (ref "C45")
-      (value "1uF")
+      (value "100nF")
       (description "Unpolarized capacitor")
       (footprint "Capacitor_SMD:C_0603_1608Metric")
       (fields
         (field
-          (name "MPN") "generic X7R 1uF")
+          (name "MPN") "generic X7R 100nF")
         (field
           (name "Description") "Unpolarized capacitor")
         (field
@@ -1084,12 +1084,12 @@
       (tstamps "0026fb3d-a6fd-54e7-bad1-aca5ad990066"))
     (comp
       (ref "C46")
-      (value "100nF")
+      (value "1uF")
       (description "Unpolarized capacitor")
       (footprint "Capacitor_SMD:C_0603_1608Metric")
       (fields
         (field
-          (name "MPN") "generic X7R 100nF")
+          (name "MPN") "generic X7R 1uF")
         (field
           (name "Description") "Unpolarized capacitor")
         (field
@@ -1162,12 +1162,12 @@
       (tstamps "8362b6d6-e0c2-5188-9331-efbbf9255579"))
     (comp
       (ref "C49")
-      (value "10nF")
+      (value "100nF")
       (description "Unpolarized capacitor")
       (footprint "Capacitor_SMD:C_0603_1608Metric")
       (fields
         (field
-          (name "MPN") "generic X7R 10nF")
+          (name "MPN") "generic X7R 100nF")
         (field
           (name "Description") "Unpolarized capacitor")
         (field
@@ -1214,16 +1214,16 @@
       (tstamps "1d55401a-d19b-530c-b57c-5c75b8c48e01"))
     (comp
       (ref "C50")
-      (value "1uF 50V")
+      (value "10nF")
       (description "Unpolarized capacitor")
-      (footprint "Capacitor_SMD:C_1206_3216Metric")
+      (footprint "Capacitor_SMD:C_0603_1608Metric")
       (fields
         (field
-          (name "MPN") "generic X7R 1uF 50V")
+          (name "MPN") "generic X7R 10nF")
         (field
           (name "Description") "Unpolarized capacitor")
         (field
-          (name "Footprint") "Capacitor_SMD:C_1206_3216Metric")
+          (name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
         (field
           (name "Datasheet"))
         (field
@@ -1266,16 +1266,16 @@
       (tstamps "0550337c-b351-5253-81df-723cd76b77be"))
     (comp
       (ref "C52")
-      (value "10nF")
+      (value "1uF 50V")
       (description "Unpolarized capacitor")
-      (footprint "Capacitor_SMD:C_0603_1608Metric")
+      (footprint "Capacitor_SMD:C_1206_3216Metric")
       (fields
         (field
-          (name "MPN") "generic X7R 10nF")
+          (name "MPN") "generic X7R 1uF 50V")
         (field
           (name "Description") "Unpolarized capacitor")
         (field
-          (name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
+          (name "Footprint") "Capacitor_SMD:C_1206_3216Metric")
         (field
           (name "Datasheet"))
         (field
@@ -1292,16 +1292,16 @@
       (tstamps "8cbdba96-a2eb-56ea-929c-205426b12edb"))
     (comp
       (ref "C53")
-      (value "1uF 50V")
+      (value "10nF")
       (description "Unpolarized capacitor")
-      (footprint "Capacitor_SMD:C_1206_3216Metric")
+      (footprint "Capacitor_SMD:C_0603_1608Metric")
       (fields
         (field
-          (name "MPN") "generic X7R 1uF 50V")
+          (name "MPN") "generic X7R 10nF")
         (field
           (name "Description") "Unpolarized capacitor")
         (field
-          (name "Footprint") "Capacitor_SMD:C_1206_3216Metric")
+          (name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
         (field
           (name "Datasheet"))
         (field
@@ -1344,16 +1344,16 @@
       (tstamps "12c390e1-ad16-5d32-a3de-7d52ac01152a"))
     (comp
       (ref "C55")
-      (value "100nF")
+      (value "1uF 50V")
       (description "Unpolarized capacitor")
-      (footprint "Capacitor_SMD:C_0603_1608Metric")
+      (footprint "Capacitor_SMD:C_1206_3216Metric")
       (fields
         (field
-          (name "MPN") "generic X7R 100nF")
+          (name "MPN") "generic X7R 1uF 50V")
         (field
           (name "Description") "Unpolarized capacitor")
         (field
-          (name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
+          (name "Footprint") "Capacitor_SMD:C_1206_3216Metric")
         (field
           (name "Datasheet"))
         (field
@@ -1396,12 +1396,12 @@
       (tstamps "9a545f69-fcc7-5222-af34-c84e2b04634e"))
     (comp
       (ref "C57")
-      (value "100pF")
+      (value "100nF")
       (description "Unpolarized capacitor")
       (footprint "Capacitor_SMD:C_0603_1608Metric")
       (fields
         (field
-          (name "MPN") "generic X7R 100pF")
+          (name "MPN") "generic X7R 100nF")
         (field
           (name "Description") "Unpolarized capacitor")
         (field
@@ -1446,6 +1446,32 @@
         (tstamps "/"))
       (component_classes)
       (tstamps "941eefe2-441e-51be-a8db-a35ad2d5cf71"))
+    (comp
+      (ref "C59")
+      (value "100pF")
+      (description "Unpolarized capacitor")
+      (footprint "Capacitor_SMD:C_0603_1608Metric")
+      (fields
+        (field
+          (name "MPN") "generic X7R 100pF")
+        (field
+          (name "Description") "Unpolarized capacitor")
+        (field
+          (name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "C59")
+        (field
+          (name "SKiDL Line") "../lib.py:40"))
+      (libsource
+        (lib "Device")
+        (part "C"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "c5a3c65f-945b-55aa-b92a-b4ed0fa558f4"))
     (comp
       (ref "C6")
       (value "4.7uF 100V")
@@ -3306,12 +3332,12 @@
       (tstamps "9000ab58-0faa-55db-ba96-c3a9c048b920"))
     (comp
       (ref "R30")
-      (value "4.7k")
+      (value "100k")
       (description "Resistor")
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
-          (name "MPN") "generic 0603 1% 4.7k")
+          (name "MPN") "generic 0603 1% 100k")
         (field
           (name "Description") "Resistor")
         (field
@@ -3358,12 +3384,12 @@
       (tstamps "65cc3c35-189e-570b-b5bc-3cd7dc2d2aef"))
     (comp
       (ref "R32")
-      (value "1.2k")
+      (value "4.7k")
       (description "Resistor")
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
-          (name "MPN") "generic 0603 1% 1.2k")
+          (name "MPN") "generic 0603 1% 4.7k")
         (field
           (name "Description") "Resistor")
         (field
@@ -3384,12 +3410,12 @@
       (tstamps "6858d70f-fc35-59bd-9cb9-213e09f59676"))
     (comp
       (ref "R33")
-      (value "4.7k")
+      (value "1.2k")
       (description "Resistor")
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
-          (name "MPN") "generic 0603 1% 4.7k")
+          (name "MPN") "generic 0603 1% 1.2k")
         (field
           (name "Description") "Resistor")
         (field
@@ -3436,12 +3462,12 @@
       (tstamps "dd53b138-82c8-526a-9975-c748cd9d6290"))
     (comp
       (ref "R35")
-      (value "1.2k")
+      (value "4.7k")
       (description "Resistor")
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
-          (name "MPN") "generic 0603 1% 1.2k")
+          (name "MPN") "generic 0603 1% 4.7k")
         (field
           (name "Description") "Resistor")
         (field
@@ -3462,12 +3488,12 @@
       (tstamps "c18b3153-aa22-515a-8b39-79a9493340a7"))
     (comp
       (ref "R36")
-      (value "47k")
+      (value "1.2k")
       (description "Resistor")
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
-          (name "MPN") "generic 0603 1% 47k")
+          (name "MPN") "generic 0603 1% 1.2k")
         (field
           (name "Description") "Resistor")
         (field
@@ -3488,12 +3514,12 @@
       (tstamps "87cf79d8-165a-5e0a-99b1-dc37c80f4ff2"))
     (comp
       (ref "R37")
-      (value "22k")
+      (value "47k")
       (description "Resistor")
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
-          (name "MPN") "generic 0603 1% 22k")
+          (name "MPN") "generic 0603 1% 47k")
         (field
           (name "Description") "Resistor")
         (field
@@ -3514,12 +3540,12 @@
       (tstamps "92df088b-f6e6-5813-b0bc-b368d50d4392"))
     (comp
       (ref "R38")
-      (value "47k")
+      (value "22k")
       (description "Resistor")
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
-          (name "MPN") "generic 0603 1% 47k")
+          (name "MPN") "generic 0603 1% 22k")
         (field
           (name "Description") "Resistor")
         (field
@@ -3540,12 +3566,12 @@
       (tstamps "c1ee90a8-14ab-5f9c-a674-53f5cc8bac55"))
     (comp
       (ref "R39")
-      (value "22k")
+      (value "47k")
       (description "Resistor")
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
-          (name "MPN") "generic 0603 1% 22k")
+          (name "MPN") "generic 0603 1% 47k")
         (field
           (name "Description") "Resistor")
         (field
@@ -3592,12 +3618,12 @@
       (tstamps "a3a00a8b-c8d1-582e-9de2-300987de8d24"))
     (comp
       (ref "R40")
-      (value "10k")
+      (value "22k")
       (description "Resistor")
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
-          (name "MPN") "generic 0603 1% 10k")
+          (name "MPN") "generic 0603 1% 22k")
         (field
           (name "Description") "Resistor")
         (field
@@ -3644,12 +3670,12 @@
       (tstamps "0eeb2e24-c85a-546d-90d3-6410ab1f1e2f"))
     (comp
       (ref "R42")
-      (value "1k")
+      (value "10k")
       (description "Resistor")
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
-          (name "MPN") "generic 0603 1% 1k")
+          (name "MPN") "generic 0603 1% 10k")
         (field
           (name "Description") "Resistor")
         (field
@@ -3670,12 +3696,12 @@
       (tstamps "3ca913fa-03de-5e92-bfa0-c55208fc4c18"))
     (comp
       (ref "R43")
-      (value "5.1k")
+      (value "1k")
       (description "Resistor")
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
-          (name "MPN") "generic 0603 1% 5.1k")
+          (name "MPN") "generic 0603 1% 1k")
         (field
           (name "Description") "Resistor")
         (field
@@ -3722,12 +3748,12 @@
       (tstamps "f2775a93-0bdc-5c67-ad5c-12fc02c817e1"))
     (comp
       (ref "R45")
-      (value "10k")
+      (value "5.1k")
       (description "Resistor")
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
-          (name "MPN") "generic 0603 1% 10k")
+          (name "MPN") "generic 0603 1% 5.1k")
         (field
           (name "Description") "Resistor")
         (field
@@ -3748,12 +3774,12 @@
       (tstamps "84ee33b1-4197-5c39-a549-dcdec6c6a6ba"))
     (comp
       (ref "R46")
-      (value "120")
+      (value "10k")
       (description "Resistor")
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
-          (name "MPN") "generic 0603 120R (DNP unless end of bus)")
+          (name "MPN") "generic 0603 1% 10k")
         (field
           (name "Description") "Resistor")
         (field
@@ -3774,12 +3800,12 @@
       (tstamps "2f0f02a1-69e3-573e-85e4-f4b5a242bfc0"))
     (comp
       (ref "R47")
-      (value "5.1k")
+      (value "120")
       (description "Resistor")
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
-          (name "MPN") "generic 0603 1% 5.1k")
+          (name "MPN") "generic 0603 120R (DNP unless end of bus)")
         (field
           (name "Description") "Resistor")
         (field
@@ -3826,12 +3852,12 @@
       (tstamps "2925aeeb-307c-5c8f-9ac6-b671764bdb69"))
     (comp
       (ref "R49")
-      (value "10k")
+      (value "5.1k")
       (description "Resistor")
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
-          (name "MPN") "generic 0603 1% 10k")
+          (name "MPN") "generic 0603 1% 5.1k")
         (field
           (name "Description") "Resistor")
         (field
@@ -3930,12 +3956,12 @@
       (tstamps "8e415a6e-aaad-549d-afd5-a2b4ab1ff50e"))
     (comp
       (ref "R52")
-      (value "1k")
+      (value "10k")
       (description "Resistor")
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
-          (name "MPN") "generic 0603 1% 1k")
+          (name "MPN") "generic 0603 1% 10k")
         (field
           (name "Description") "Resistor")
         (field
@@ -3982,12 +4008,12 @@
       (tstamps "bdf2c8e7-c99c-5e89-8554-640fd00d1b17"))
     (comp
       (ref "R54")
-      (value "5.1k")
+      (value "1k")
       (description "Resistor")
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
-          (name "MPN") "generic 0603 1% 5.1k")
+          (name "MPN") "generic 0603 1% 1k")
         (field
           (name "Description") "Resistor")
         (field
@@ -4034,12 +4060,12 @@
       (tstamps "369eac4e-7790-57a9-b39e-2fa13cbea328"))
     (comp
       (ref "R56")
-      (value "10k")
+      (value "5.1k")
       (description "Resistor")
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
-          (name "MPN") "generic 0603 1% 10k")
+          (name "MPN") "generic 0603 1% 5.1k")
         (field
           (name "Description") "Resistor")
         (field
@@ -4112,12 +4138,12 @@
       (tstamps "85831703-849c-5d41-ba9d-773591390a7f"))
     (comp
       (ref "R59")
-      (value "1k")
+      (value "10k")
       (description "Resistor")
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
-          (name "MPN") "generic 0603 1% 1k")
+          (name "MPN") "generic 0603 1% 10k")
         (field
           (name "Description") "Resistor")
         (field
@@ -4190,12 +4216,12 @@
       (tstamps "7577e688-617e-576f-b766-b5b3c766cbd8"))
     (comp
       (ref "R61")
-      (value "100")
+      (value "1k")
       (description "Resistor")
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
-          (name "MPN") "generic 0603 1% 100")
+          (name "MPN") "generic 0603 1% 1k")
         (field
           (name "Description") "Resistor")
         (field
@@ -4216,12 +4242,12 @@
       (tstamps "2a2f4585-e473-5bd4-b584-77601807ff15"))
     (comp
       (ref "R62")
-      (value "100k")
+      (value "100")
       (description "Resistor")
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
-          (name "MPN") "generic 0603 1% 100k")
+          (name "MPN") "generic 0603 1% 100")
         (field
           (name "Description") "Resistor")
         (field
@@ -4242,12 +4268,12 @@
       (tstamps "b443e2c5-44bb-5215-9386-fe0ee672740a"))
     (comp
       (ref "R63")
-      (value "100")
+      (value "100k")
       (description "Resistor")
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
-          (name "MPN") "generic 0603 1% 100")
+          (name "MPN") "generic 0603 1% 100k")
         (field
           (name "Description") "Resistor")
         (field
@@ -4268,12 +4294,12 @@
       (tstamps "59dfa5ed-7ff2-5bdb-b055-0971bf7cfbfa"))
     (comp
       (ref "R64")
-      (value "100k")
+      (value "100")
       (description "Resistor")
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
-          (name "MPN") "generic 0603 1% 100k")
+          (name "MPN") "generic 0603 1% 100")
         (field
           (name "Description") "Resistor")
         (field
@@ -4294,12 +4320,12 @@
       (tstamps "15a9f8e9-4c6c-5ed8-a103-db5e9d0a9da7"))
     (comp
       (ref "R65")
-      (value "100")
+      (value "100k")
       (description "Resistor")
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
-          (name "MPN") "generic 0603 1% 100")
+          (name "MPN") "generic 0603 1% 100k")
         (field
           (name "Description") "Resistor")
         (field
@@ -4320,12 +4346,12 @@
       (tstamps "c2c477b7-30bc-5236-a475-ab5f9ff6a2d5"))
     (comp
       (ref "R66")
-      (value "100k")
+      (value "100")
       (description "Resistor")
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
-          (name "MPN") "generic 0603 1% 100k")
+          (name "MPN") "generic 0603 1% 100")
         (field
           (name "Description") "Resistor")
         (field
@@ -4346,12 +4372,12 @@
       (tstamps "b46f4eab-7c3f-532d-a899-0e29cbfead66"))
     (comp
       (ref "R67")
-      (value "100")
+      (value "100k")
       (description "Resistor")
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
-          (name "MPN") "generic 0603 1% 100")
+          (name "MPN") "generic 0603 1% 100k")
         (field
           (name "Description") "Resistor")
         (field
@@ -4372,12 +4398,12 @@
       (tstamps "f9f7e18e-b322-5215-b533-738a9b6b4646"))
     (comp
       (ref "R68")
-      (value "100k")
+      (value "100")
       (description "Resistor")
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
-          (name "MPN") "generic 0603 1% 100k")
+          (name "MPN") "generic 0603 1% 100")
         (field
           (name "Description") "Resistor")
         (field
@@ -4398,12 +4424,12 @@
       (tstamps "aac71c99-3423-5e49-82c0-3ddf0499fe4a"))
     (comp
       (ref "R69")
-      (value "1k")
+      (value "100k")
       (description "Resistor")
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
-          (name "MPN") "generic 0603 1% 1k")
+          (name "MPN") "generic 0603 1% 100k")
         (field
           (name "Description") "Resistor")
         (field
@@ -4476,12 +4502,12 @@
       (tstamps "dc79372c-7d59-521c-a570-00285a0d4434"))
     (comp
       (ref "R71")
-      (value "4.7k")
+      (value "1k")
       (description "Resistor")
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
-          (name "MPN") "generic 0603 1% 4.7k")
+          (name "MPN") "generic 0603 1% 1k")
         (field
           (name "Description") "Resistor")
         (field
@@ -4502,12 +4528,12 @@
       (tstamps "274c2f8a-f4aa-5c2f-9163-7917fcc484f5"))
     (comp
       (ref "R72")
-      (value "1k")
+      (value "4.7k")
       (description "Resistor")
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
-          (name "MPN") "generic 0603 1% 1k")
+          (name "MPN") "generic 0603 1% 4.7k")
         (field
           (name "Description") "Resistor")
         (field
@@ -4528,12 +4554,12 @@
       (tstamps "ed2a4147-4455-51c9-9e34-47e564afaf82"))
     (comp
       (ref "R73")
-      (value "4.7k")
+      (value "1k")
       (description "Resistor")
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
-          (name "MPN") "generic 0603 1% 4.7k")
+          (name "MPN") "generic 0603 1% 1k")
         (field
           (name "Description") "Resistor")
         (field
@@ -4554,12 +4580,12 @@
       (tstamps "c97e2dec-54f1-592a-aae0-252ef7d13f2c"))
     (comp
       (ref "R74")
-      (value "1k")
+      (value "4.7k")
       (description "Resistor")
       (footprint "Resistor_SMD:R_0603_1608Metric")
       (fields
         (field
-          (name "MPN") "generic 0603 1% 1k")
+          (name "MPN") "generic 0603 1% 4.7k")
         (field
           (name "Description") "Resistor")
         (field
@@ -4578,6 +4604,32 @@
         (tstamps "/"))
       (component_classes)
       (tstamps "90a94760-54a6-5e7f-96c9-76494267409f"))
+    (comp
+      (ref "R75")
+      (value "1k")
+      (description "Resistor")
+      (footprint "Resistor_SMD:R_0603_1608Metric")
+      (fields
+        (field
+          (name "MPN") "generic 0603 1% 1k")
+        (field
+          (name "Description") "Resistor")
+        (field
+          (name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "R75")
+        (field
+          (name "SKiDL Line") "../lib.py:34"))
+      (libsource
+        (lib "Device")
+        (part "R"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "8b68d514-7fe0-5730-bc16-fa9ef241138f"))
     (comp
       (ref "R8")
       (value "43.2k")
@@ -4710,6 +4762,32 @@
       (tstamps "f8fce87b-acde-5341-b554-4e93a034d648"))
     (comp
       (ref "U10")
+      (value "ESP32-S3-WROOM-1-N16R8")
+      (description "RF Module, ESP32-S3 SoC, Wi-Fi 802.11b/g/n, Bluetooth, BLE, 32-bit, 3.3V, onboard antenna, SMD")
+      (footprint "RF_Module:ESP32-S3-WROOM-1")
+      (fields
+        (field
+          (name "MPN") "ESP32-S3-WROOM-1-N16R8")
+        (field
+          (name "Description") "RF Module, ESP32-S3 SoC, Wi-Fi 802.11b/g/n, Bluetooth, BLE, 32-bit, 3.3V, onboard antenna, SMD")
+        (field
+          (name "Footprint") "RF_Module:ESP32-S3-WROOM-1")
+        (field
+          (name "Datasheet") "https://www.espressif.com/sites/default/files/documentation/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf")
+        (field
+          (name "SKiDL Tag") "U10")
+        (field
+          (name "SKiDL Line") "../lib.py:49"))
+      (libsource
+        (lib "RF_Module")
+        (part "ESP32-S3-WROOM-1"))
+      (sheetpath
+        (names "/")
+        (tstamps "/"))
+      (component_classes)
+      (tstamps "b837a9be-139d-5aa2-acfc-27896a6ee169"))
+    (comp
+      (ref "U11")
       (value "USBLC6-2SC6")
       (description "Very low capacitance ESD protection diode, 2 data-line, SOT-23-6")
       (footprint "Package_TO_SOT_SMD:SOT-23-6")
@@ -4723,7 +4801,7 @@
         (field
           (name "Datasheet") "https://www.st.com/resource/en/datasheet/usblc6-2.pdf")
         (field
-          (name "SKiDL Tag") "U10")
+          (name "SKiDL Tag") "U11")
         (field
           (name "SKiDL Line") "../lib.py:49"))
       (libsource
@@ -4733,9 +4811,9 @@
         (names "/")
         (tstamps "/"))
       (component_classes)
-      (tstamps "b837a9be-139d-5aa2-acfc-27896a6ee169"))
+      (tstamps "5628e4a6-a160-5f8a-a145-fc60506ebdd3"))
     (comp
-      (ref "U11")
+      (ref "U12")
       (value "BMI088")
       (description "Accelerometer, Gyroscope, 6-Axis Sensor, I2C / SPI interface, LGA-16")
       (footprint "Package_LGA:Bosch_LGA-16_4.5x3mm_P0.5mm_LayoutBorder7x1y_ClockwisePinNumbering")
@@ -4749,7 +4827,7 @@
         (field
           (name "Datasheet") "https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bmi088-ds001.pdf")
         (field
-          (name "SKiDL Tag") "U11")
+          (name "SKiDL Tag") "U12")
         (field
           (name "SKiDL Line") "../lib.py:49"))
       (libsource
@@ -4759,9 +4837,9 @@
         (names "/")
         (tstamps "/"))
       (component_classes)
-      (tstamps "5628e4a6-a160-5f8a-a145-fc60506ebdd3"))
+      (tstamps "17961b9f-b52d-544b-815d-76d693295643"))
     (comp
-      (ref "U12")
+      (ref "U13")
       (value "SN65HVD230")
       (description "CAN Bus Transceivers, 3.3V, 1Mbps, Low-Power capabilities, SOIC-8")
       (footprint "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm")
@@ -4775,7 +4853,7 @@
         (field
           (name "Datasheet") "http://www.ti.com/lit/ds/symlink/sn65hvd230.pdf")
         (field
-          (name "SKiDL Tag") "U12")
+          (name "SKiDL Tag") "U13")
         (field
           (name "SKiDL Line") "../lib.py:49"))
       (libsource
@@ -4785,7 +4863,7 @@
         (names "/")
         (tstamps "/"))
       (component_classes)
-      (tstamps "17961b9f-b52d-544b-815d-76d693295643"))
+      (tstamps "cdcb3be2-8fff-5398-8273-cde8ec3ebf0d"))
     (comp
       (ref "U2")
       (value "LMR36510 5V")
@@ -4918,25 +4996,25 @@
       (tstamps "aee7dbbb-30a2-5780-a35b-54386b8e659f"))
     (comp
       (ref "U7")
-      (value "BTS7004-1EPP A")
-      (description "Smart High-Side Power Switch, PROFET, One Channel, 12V, 15A, Rds(on) 4.4mÎ©, PG-TSDSO-14-22")
-      (footprint "Package_SO:Infineon_PG-TSDSO-14-22")
+      (value "74LVC1G08")
+      (description "Single AND Gate, Low-Voltage CMOS")
+      (footprint "Package_TO_SOT_SMD:SOT-23-5")
       (fields
         (field
-          (name "MPN") "BTS70041EPPXUMA1")
+          (name "MPN") "SN74LVC1G08DBVR")
         (field
-          (name "Description") "Smart High-Side Power Switch, PROFET, One Channel, 12V, 15A, Rds(on) 4.4mÎ©, PG-TSDSO-14-22")
+          (name "Description") "Single AND Gate, Low-Voltage CMOS")
         (field
-          (name "Footprint") "Package_SO:Infineon_PG-TSDSO-14-22")
+          (name "Footprint") "Package_TO_SOT_SMD:SOT-23-5")
         (field
-          (name "Datasheet") "https://www.infineon.com/dgdl/Infineon-BTS7004-1EPP-DS-v01_00-EN.pdf?fileId=5546d4626102d35a016147550a725555")
+          (name "Datasheet") "https://www.ti.com/lit/ds/symlink/sn74lvc1g08.pdf")
         (field
           (name "SKiDL Tag") "U7")
         (field
           (name "SKiDL Line") "../lib.py:49"))
       (libsource
-        (lib "Power_Management")
-        (part "BTS7004-1EPP"))
+        (lib "74xGxx")
+        (part "74LVC1G08"))
       (sheetpath
         (names "/")
         (tstamps "/"))
@@ -4944,7 +5022,7 @@
       (tstamps "ab236476-70f8-5542-a3ab-0bc4462af286"))
     (comp
       (ref "U8")
-      (value "BTS7004-1EPP B")
+      (value "BTS7004-1EPP A")
       (description "Smart High-Side Power Switch, PROFET, One Channel, 12V, 15A, Rds(on) 4.4mÎ©, PG-TSDSO-14-22")
       (footprint "Package_SO:Infineon_PG-TSDSO-14-22")
       (fields
@@ -4970,25 +5048,25 @@
       (tstamps "f56aafd4-c086-5584-a621-53ab2b17ba80"))
     (comp
       (ref "U9")
-      (value "ESP32-S3-WROOM-1-N16R8")
-      (description "RF Module, ESP32-S3 SoC, Wi-Fi 802.11b/g/n, Bluetooth, BLE, 32-bit, 3.3V, onboard antenna, SMD")
-      (footprint "RF_Module:ESP32-S3-WROOM-1")
+      (value "BTS7004-1EPP B")
+      (description "Smart High-Side Power Switch, PROFET, One Channel, 12V, 15A, Rds(on) 4.4mÎ©, PG-TSDSO-14-22")
+      (footprint "Package_SO:Infineon_PG-TSDSO-14-22")
       (fields
         (field
-          (name "MPN") "ESP32-S3-WROOM-1-N16R8")
+          (name "MPN") "BTS70041EPPXUMA1")
         (field
-          (name "Description") "RF Module, ESP32-S3 SoC, Wi-Fi 802.11b/g/n, Bluetooth, BLE, 32-bit, 3.3V, onboard antenna, SMD")
+          (name "Description") "Smart High-Side Power Switch, PROFET, One Channel, 12V, 15A, Rds(on) 4.4mÎ©, PG-TSDSO-14-22")
         (field
-          (name "Footprint") "RF_Module:ESP32-S3-WROOM-1")
+          (name "Footprint") "Package_SO:Infineon_PG-TSDSO-14-22")
         (field
-          (name "Datasheet") "https://www.espressif.com/sites/default/files/documentation/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf")
+          (name "Datasheet") "https://www.infineon.com/dgdl/Infineon-BTS7004-1EPP-DS-v01_00-EN.pdf?fileId=5546d4626102d35a016147550a725555")
         (field
           (name "SKiDL Tag") "U9")
         (field
           (name "SKiDL Line") "../lib.py:49"))
       (libsource
-        (lib "RF_Module")
-        (part "ESP32-S3-WROOM-1"))
+        (lib "Power_Management")
+        (part "BTS7004-1EPP"))
       (sheetpath
         (names "/")
         (tstamps "/"))
@@ -5008,10 +5086,6 @@
         (pin "1")
         (pintype "PASSIVE"))
       (node
-        (ref "C42")
-        (pin "1")
-        (pintype "PASSIVE"))
-      (node
         (ref "C43")
         (pin "1")
         (pintype "PASSIVE"))
@@ -5020,7 +5094,7 @@
         (pin "1")
         (pintype "PASSIVE"))
       (node
-        (ref "C46")
+        (ref "C45")
         (pin "1")
         (pintype "PASSIVE"))
       (node
@@ -5029,6 +5103,10 @@
         (pintype "PASSIVE"))
       (node
         (ref "C48")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "C49")
         (pin "1")
         (pintype "PASSIVE"))
       (node
@@ -5052,11 +5130,11 @@
         (pin "2")
         (pintype "PASSIVE"))
       (node
-        (ref "R40")
+        (ref "R41")
         (pin "1")
         (pintype "PASSIVE"))
       (node
-        (ref "R41")
+        (ref "R42")
         (pin "1")
         (pintype "PASSIVE"))
       (node
@@ -5064,28 +5142,28 @@
         (pin "1")
         (pintype "PASSIVE"))
       (node
-        (ref "R71")
+        (ref "R72")
         (pin "1")
         (pintype "PASSIVE"))
       (node
-        (ref "R73")
+        (ref "R74")
         (pin "1")
         (pintype "PASSIVE"))
       (node
-        (ref "U11")
-        (pin "11")
+        (ref "U10")
+        (pin "2")
         (pintype "POWER-IN"))
       (node
-        (ref "U11")
-        (pin "3")
+        (ref "U12")
+        (pin "11")
         (pintype "POWER-IN"))
       (node
         (ref "U12")
         (pin "3")
         (pintype "POWER-IN"))
       (node
-        (ref "U9")
-        (pin "2")
+        (ref "U13")
+        (pin "3")
         (pintype "POWER-IN")))
     (net
       (code 2)
@@ -5113,6 +5191,10 @@
         (pintype "PASSIVE"))
       (node
         (ref "C31")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "C36")
         (pin "1")
         (pintype "PASSIVE"))
       (node
@@ -5182,7 +5264,11 @@
       (node
         (ref "U6")
         (pin "8")
-        (pintype "INPUT")))
+        (pintype "INPUT"))
+      (node
+        (ref "U7")
+        (pin "5")
+        (pintype "POWER-IN")))
     (net
       (code 3)
       (name "+5V")
@@ -5236,7 +5322,7 @@
       (name "BEEPER")
       (class "Default")
       (node
-        (ref "R67")
+        (ref "R68")
         (pin "1")
         (pintype "PASSIVE"))
       (node
@@ -5300,11 +5386,11 @@
         (pin "1")
         (pintype "PASSIVE"))
       (node
-        (ref "R46")
+        (ref "R47")
         (pin "1")
         (pintype "PASSIVE"))
       (node
-        (ref "U12")
+        (ref "U13")
         (pin "7")
         (pintype "BIDIRECTIONAL")))
     (net
@@ -5316,11 +5402,11 @@
         (pin "2")
         (pintype "PASSIVE"))
       (node
-        (ref "R46")
+        (ref "R47")
         (pin "2")
         (pintype "PASSIVE"))
       (node
-        (ref "U12")
+        (ref "U13")
         (pin "6")
         (pintype "BIDIRECTIONAL")))
     (net
@@ -5328,31 +5414,31 @@
       (name "CAN_RX")
       (class "Default")
       (node
-        (ref "U12")
-        (pin "4")
-        (pintype "OUTPUT"))
-      (node
-        (ref "U9")
+        (ref "U10")
         (pin "32")
-        (pintype "BIDIRECTIONAL")))
+        (pintype "BIDIRECTIONAL"))
+      (node
+        (ref "U13")
+        (pin "4")
+        (pintype "OUTPUT")))
     (net
       (code 12)
       (name "CAN_TX")
       (class "Default")
       (node
-        (ref "U12")
-        (pin "1")
-        (pintype "INPUT"))
-      (node
-        (ref "U9")
+        (ref "U10")
         (pin "31")
-        (pintype "BIDIRECTIONAL")))
+        (pintype "BIDIRECTIONAL"))
+      (node
+        (ref "U13")
+        (pin "1")
+        (pintype "INPUT")))
     (net
       (code 13)
       (name "DRIVE_A")
       (class "Default")
       (node
-        (ref "R30")
+        (ref "R31")
         (pin "1")
         (pintype "PASSIVE"))
       (node
@@ -5364,15 +5450,31 @@
       (name "DRIVE_B")
       (class "Default")
       (node
-        (ref "R33")
+        (ref "R30")
         (pin "1")
         (pintype "PASSIVE"))
       (node
         (ref "U5")
         (pin "1")
-        (pintype "BIDIRECTIONAL")))
+        (pintype "BIDIRECTIONAL"))
+      (node
+        (ref "U7")
+        (pin "1")
+        (pintype "INPUT")))
     (net
       (code 15)
+      (name "DRIVE_B_GATED")
+      (class "Default")
+      (node
+        (ref "R34")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U7")
+        (pin "4")
+        (pintype "OUTPUT")))
+    (net
+      (code 16)
       (name "EN_3V3")
       (class "Default")
       (node
@@ -5388,7 +5490,7 @@
         (pin "3")
         (pintype "INPUT")))
     (net
-      (code 16)
+      (code 17)
       (name "EN_3V3_SAFE")
       (class "Default")
       (node
@@ -5404,7 +5506,7 @@
         (pin "3")
         (pintype "INPUT")))
     (net
-      (code 17)
+      (code 18)
       (name "EN_5V")
       (class "Default")
       (node
@@ -5420,11 +5522,11 @@
         (pin "3")
         (pintype "INPUT")))
     (net
-      (code 18)
+      (code 19)
       (name "ESP_BOOT")
       (class "Default")
       (node
-        (ref "R41")
+        (ref "R42")
         (pin "2")
         (pintype "PASSIVE"))
       (node
@@ -5432,27 +5534,27 @@
         (pin "1")
         (pintype "PASSIVE"))
       (node
-        (ref "U9")
+        (ref "U10")
         (pin "27")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 19)
+      (code 20)
       (name "ESP_EN")
       (class "Default")
       (node
-        (ref "C45")
+        (ref "C46")
         (pin "1")
         (pintype "PASSIVE"))
       (node
-        (ref "R40")
+        (ref "R41")
         (pin "2")
         (pintype "PASSIVE"))
       (node
-        (ref "U9")
+        (ref "U10")
         (pin "3")
         (pintype "INPUT")))
     (net
-      (code 20)
+      (code 21)
       (name "ESTOPA_EXT")
       (class "Default")
       (node
@@ -5468,7 +5570,7 @@
         (pin "1")
         (pintype "PASSIVE")))
     (net
-      (code 21)
+      (code 22)
       (name "ESTOPA_SRC")
       (class "Default")
       (node
@@ -5480,7 +5582,7 @@
         (pin "2")
         (pintype "PASSIVE")))
     (net
-      (code 22)
+      (code 23)
       (name "ESTOPB_EXT")
       (class "Default")
       (node
@@ -5496,7 +5598,7 @@
         (pin "1")
         (pintype "PASSIVE")))
     (net
-      (code 23)
+      (code 24)
       (name "ESTOPB_SRC")
       (class "Default")
       (node
@@ -5508,7 +5610,7 @@
         (pin "2")
         (pintype "PASSIVE")))
     (net
-      (code 24)
+      (code 25)
       (name "ESTOP_A")
       (class "Default")
       (node
@@ -5526,9 +5628,13 @@
       (node
         (ref "U5")
         (pin "8")
-        (pintype "BIDIRECTIONAL")))
+        (pintype "BIDIRECTIONAL"))
+      (node
+        (ref "U7")
+        (pin "2")
+        (pintype "INPUT")))
     (net
-      (code 25)
+      (code 26)
       (name "ESTOP_B")
       (class "Default")
       (node
@@ -5548,7 +5654,7 @@
         (pin "22")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 26)
+      (code 27)
       (name "FB_3V3")
       (class "Default")
       (node
@@ -5564,7 +5670,7 @@
         (pin "5")
         (pintype "INPUT")))
     (net
-      (code 27)
+      (code 28)
       (name "FB_3V3_SAFE")
       (class "Default")
       (node
@@ -5580,7 +5686,7 @@
         (pin "5")
         (pintype "INPUT")))
     (net
-      (code 28)
+      (code 29)
       (name "FB_5V")
       (class "Default")
       (node
@@ -5596,11 +5702,11 @@
         (pin "5")
         (pintype "INPUT")))
     (net
-      (code 29)
+      (code 30)
       (name "FB_A")
       (class "Default")
       (node
-        (ref "C36")
+        (ref "C37")
         (pin "1")
         (pintype "PASSIVE"))
       (node
@@ -5608,11 +5714,11 @@
         (pin "2")
         (pintype "PASSIVE"))
       (node
-        (ref "R36")
+        (ref "R37")
         (pin "2")
         (pintype "PASSIVE"))
       (node
-        (ref "R37")
+        (ref "R38")
         (pin "1")
         (pintype "PASSIVE"))
       (node
@@ -5620,11 +5726,11 @@
         (pin "26")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 30)
+      (code 31)
       (name "FB_B")
       (class "Default")
       (node
-        (ref "C37")
+        (ref "C38")
         (pin "1")
         (pintype "PASSIVE"))
       (node
@@ -5632,11 +5738,11 @@
         (pin "2")
         (pintype "PASSIVE"))
       (node
-        (ref "R38")
+        (ref "R39")
         (pin "2")
         (pintype "PASSIVE"))
       (node
-        (ref "R39")
+        (ref "R40")
         (pin "1")
         (pintype "PASSIVE"))
       (node
@@ -5644,7 +5750,7 @@
         (pin "27")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 31)
+      (code 32)
       (name "GND")
       (class "Default")
       (node
@@ -5849,6 +5955,10 @@
         (pintype "PASSIVE"))
       (node
         (ref "C58")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "C59")
         (pin "2")
         (pintype "PASSIVE"))
       (node
@@ -6088,7 +6198,7 @@
         (pin "2")
         (pintype "PASSIVE"))
       (node
-        (ref "R31")
+        (ref "R30")
         (pin "2")
         (pintype "PASSIVE"))
       (node
@@ -6096,7 +6206,7 @@
         (pin "2")
         (pintype "PASSIVE"))
       (node
-        (ref "R34")
+        (ref "R33")
         (pin "2")
         (pintype "PASSIVE"))
       (node
@@ -6104,11 +6214,11 @@
         (pin "2")
         (pintype "PASSIVE"))
       (node
-        (ref "R37")
+        (ref "R36")
         (pin "2")
         (pintype "PASSIVE"))
       (node
-        (ref "R39")
+        (ref "R38")
         (pin "2")
         (pintype "PASSIVE"))
       (node
@@ -6116,7 +6226,7 @@
         (pin "2")
         (pintype "PASSIVE"))
       (node
-        (ref "R43")
+        (ref "R40")
         (pin "2")
         (pintype "PASSIVE"))
       (node
@@ -6128,7 +6238,7 @@
         (pin "2")
         (pintype "PASSIVE"))
       (node
-        (ref "R47")
+        (ref "R46")
         (pin "2")
         (pintype "PASSIVE"))
       (node
@@ -6152,7 +6262,7 @@
         (pin "2")
         (pintype "PASSIVE"))
       (node
-        (ref "R54")
+        (ref "R53")
         (pin "2")
         (pintype "PASSIVE"))
       (node
@@ -6180,19 +6290,23 @@
         (pin "2")
         (pintype "PASSIVE"))
       (node
-        (ref "R62")
+        (ref "R60")
         (pin "2")
         (pintype "PASSIVE"))
       (node
-        (ref "R64")
+        (ref "R63")
         (pin "2")
         (pintype "PASSIVE"))
       (node
-        (ref "R66")
+        (ref "R65")
         (pin "2")
         (pintype "PASSIVE"))
       (node
-        (ref "R68")
+        (ref "R67")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R69")
         (pin "2")
         (pintype "PASSIVE"))
       (node
@@ -6209,26 +6323,38 @@
         (pintype "POWER-IN"))
       (node
         (ref "U10")
-        (pin "2")
+        (pin "1")
+        (pintype "POWER-IN"))
+      (node
+        (ref "U10")
+        (pin "40")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U10")
+        (pin "41")
         (pintype "PASSIVE"))
       (node
         (ref "U11")
         (pin "2")
         (pintype "PASSIVE"))
       (node
-        (ref "U11")
+        (ref "U12")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U12")
         (pin "4")
         (pintype "POWER-IN"))
       (node
-        (ref "U11")
+        (ref "U12")
         (pin "6")
         (pintype "POWER-IN"))
       (node
-        (ref "U11")
+        (ref "U12")
         (pin "7")
         (pintype "INPUT"))
       (node
-        (ref "U12")
+        (ref "U13")
         (pin "2")
         (pintype "POWER-IN"))
       (node
@@ -6277,7 +6403,7 @@
         (pintype "POWER-IN"))
       (node
         (ref "U7")
-        (pin "1")
+        (pin "3")
         (pintype "POWER-IN"))
       (node
         (ref "U8")
@@ -6286,17 +6412,9 @@
       (node
         (ref "U9")
         (pin "1")
-        (pintype "POWER-IN"))
-      (node
-        (ref "U9")
-        (pin "40")
-        (pintype "PASSIVE"))
-      (node
-        (ref "U9")
-        (pin "41")
-        (pintype "PASSIVE")))
+        (pintype "POWER-IN")))
     (net
-      (code 32)
+      (code 33)
       (name "GNSS_PPS")
       (class "Default")
       (node
@@ -6304,11 +6422,11 @@
         (pin "5")
         (pintype "PASSIVE"))
       (node
-        (ref "U9")
+        (ref "U10")
         (pin "35")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 33)
+      (code 34)
       (name "GNSS_RXD")
       (class "Default")
       (node
@@ -6316,11 +6434,11 @@
         (pin "3")
         (pintype "PASSIVE"))
       (node
-        (ref "U9")
+        (ref "U10")
         (pin "10")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 34)
+      (code 35)
       (name "GNSS_TXD")
       (class "Default")
       (node
@@ -6328,11 +6446,11 @@
         (pin "4")
         (pintype "PASSIVE"))
       (node
-        (ref "U9")
+        (ref "U10")
         (pin "11")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 35)
+      (code 36)
       (name "I2C_SCL")
       (class "Default")
       (node
@@ -6348,7 +6466,7 @@
         (pin "4")
         (pintype "INPUT")))
     (net
-      (code 36)
+      (code 37)
       (name "I2C_SDA")
       (class "Default")
       (node
@@ -6364,83 +6482,83 @@
         (pin "6")
         (pintype "INPUT")))
     (net
-      (code 37)
+      (code 38)
       (name "IMU_CS_ACCEL")
       (class "Default")
       (node
-        (ref "U11")
-        (pin "14")
-        (pintype "INPUT"))
-      (node
-        (ref "U9")
+        (ref "U10")
         (pin "22")
-        (pintype "BIDIRECTIONAL")))
+        (pintype "BIDIRECTIONAL"))
+      (node
+        (ref "U12")
+        (pin "14")
+        (pintype "INPUT")))
     (net
-      (code 38)
+      (code 39)
       (name "IMU_CS_GYRO")
       (class "Default")
       (node
-        (ref "U11")
-        (pin "5")
-        (pintype "INPUT"))
-      (node
-        (ref "U9")
+        (ref "U10")
         (pin "18")
-        (pintype "BIDIRECTIONAL")))
+        (pintype "BIDIRECTIONAL"))
+      (node
+        (ref "U12")
+        (pin "5")
+        (pintype "INPUT")))
     (net
-      (code 39)
+      (code 40)
       (name "IMU_INT")
       (class "Default")
       (node
-        (ref "U11")
-        (pin "12")
+        (ref "U10")
+        (pin "17")
         (pintype "BIDIRECTIONAL"))
       (node
-        (ref "U9")
-        (pin "17")
-        (pintype "BIDIRECTIONAL")))
-    (net
-      (code 40)
-      (name "IMU_MISO")
-      (class "Default")
-      (node
-        (ref "U11")
-        (pin "10")
-        (pintype "TRISTATE"))
-      (node
-        (ref "U11")
-        (pin "15")
-        (pintype "TRISTATE"))
-      (node
-        (ref "U9")
-        (pin "21")
+        (ref "U12")
+        (pin "12")
         (pintype "BIDIRECTIONAL")))
     (net
       (code 41)
+      (name "IMU_MISO")
+      (class "Default")
+      (node
+        (ref "U10")
+        (pin "21")
+        (pintype "BIDIRECTIONAL"))
+      (node
+        (ref "U12")
+        (pin "10")
+        (pintype "TRISTATE"))
+      (node
+        (ref "U12")
+        (pin "15")
+        (pintype "TRISTATE")))
+    (net
+      (code 42)
       (name "IMU_MOSI")
       (class "Default")
       (node
-        (ref "U11")
-        (pin "9")
+        (ref "U10")
+        (pin "19")
         (pintype "BIDIRECTIONAL"))
       (node
-        (ref "U9")
-        (pin "19")
-        (pintype "BIDIRECTIONAL")))
-    (net
-      (code 42)
-      (name "IMU_SCK")
-      (class "Default")
-      (node
-        (ref "U11")
-        (pin "8")
-        (pintype "INPUT"))
-      (node
-        (ref "U9")
-        (pin "20")
+        (ref "U12")
+        (pin "9")
         (pintype "BIDIRECTIONAL")))
     (net
       (code 43)
+      (name "IMU_SCK")
+      (class "Default")
+      (node
+        (ref "U10")
+        (pin "20")
+        (pintype "BIDIRECTIONAL"))
+      (node
+        (ref "U12")
+        (pin "8")
+        (pintype "INPUT")))
+    (net
+      (code 44)
       (name "LATCH_COIL_N")
       (class "Default")
       (node
@@ -6456,19 +6574,19 @@
         (pin "5")
         (pintype "PASSIVE")))
     (net
-      (code 44)
+      (code 45)
       (name "LED_A")
       (class "Default")
       (node
-        (ref "R42")
+        (ref "R43")
         (pin "1")
         (pintype "PASSIVE"))
       (node
-        (ref "U9")
+        (ref "U10")
         (pin "25")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 45)
+      (code 46)
       (name "LED_S")
       (class "Default")
       (node
@@ -6480,31 +6598,31 @@
         (pin "17")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 46)
+      (code 47)
       (name "LINK_A2S")
       (class "Default")
       (node
+        (ref "U10")
+        (pin "23")
+        (pintype "BIDIRECTIONAL"))
+      (node
         (ref "U5")
         (pin "10")
-        (pintype "BIDIRECTIONAL"))
-      (node
-        (ref "U9")
-        (pin "23")
-        (pintype "BIDIRECTIONAL")))
-    (net
-      (code 47)
-      (name "LINK_S2A")
-      (class "Default")
-      (node
-        (ref "U5")
-        (pin "9")
-        (pintype "BIDIRECTIONAL"))
-      (node
-        (ref "U9")
-        (pin "24")
         (pintype "BIDIRECTIONAL")))
     (net
       (code 48)
+      (name "LINK_S2A")
+      (class "Default")
+      (node
+        (ref "U10")
+        (pin "24")
+        (pintype "BIDIRECTIONAL"))
+      (node
+        (ref "U5")
+        (pin "9")
+        (pintype "BIDIRECTIONAL")))
+    (net
+      (code 49)
       (name "LORA_BUSY")
       (class "Default")
       (node
@@ -6516,7 +6634,7 @@
         (pin "15")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 49)
+      (code 50)
       (name "LORA_DIO1")
       (class "Default")
       (node
@@ -6528,7 +6646,7 @@
         (pin "16")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 50)
+      (code 51)
       (name "LORA_MISO")
       (class "Default")
       (node
@@ -6540,7 +6658,7 @@
         (pin "13")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 51)
+      (code 52)
       (name "LORA_MOSI")
       (class "Default")
       (node
@@ -6552,7 +6670,7 @@
         (pin "14")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 52)
+      (code 53)
       (name "LORA_NRST")
       (class "Default")
       (node
@@ -6564,7 +6682,7 @@
         (pin "18")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 53)
+      (code 54)
       (name "LORA_NSS")
       (class "Default")
       (node
@@ -6576,7 +6694,7 @@
         (pin "11")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 54)
+      (code 55)
       (name "LORA_SCK")
       (class "Default")
       (node
@@ -6588,7 +6706,7 @@
         (pin "12")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 55)
+      (code 56)
       (name "N$1")
       (class "Default")
       (node
@@ -6600,79 +6718,79 @@
         (pin "5")
         (pintype "OUTPUT")))
     (net
-      (code 56)
+      (code 57)
       (name "N$10")
       (class "Default")
       (node
-        (ref "R30")
-        (pin "2")
-        (pintype "PASSIVE"))
-      (node
-        (ref "U7")
-        (pin "2")
-        (pintype "INPUT")))
-    (net
-      (code 57)
-      (name "N$11")
-      (class "Default")
-      (node
         (ref "R31")
-        (pin "1")
+        (pin "2")
         (pintype "PASSIVE"))
       (node
-        (ref "U7")
-        (pin "3")
+        (ref "U8")
+        (pin "2")
         (pintype "INPUT")))
     (net
       (code 58)
-      (name "N$12")
+      (name "N$11")
       (class "Default")
       (node
         (ref "R32")
         (pin "1")
         (pintype "PASSIVE"))
       (node
-        (ref "U7")
-        (pin "4")
-        (pintype "OUTPUT")))
-    (net
-      (code 59)
-      (name "N$13")
-      (class "Default")
-      (node
-        (ref "R33")
-        (pin "2")
-        (pintype "PASSIVE"))
-      (node
-        (ref "U8")
-        (pin "2")
-        (pintype "INPUT")))
-    (net
-      (code 60)
-      (name "N$14")
-      (class "Default")
-      (node
-        (ref "R34")
-        (pin "1")
-        (pintype "PASSIVE"))
-      (node
         (ref "U8")
         (pin "3")
         (pintype "INPUT")))
     (net
+      (code 59)
+      (name "N$12")
+      (class "Default")
+      (node
+        (ref "R33")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U8")
+        (pin "4")
+        (pintype "OUTPUT")))
+    (net
+      (code 60)
+      (name "N$13")
+      (class "Default")
+      (node
+        (ref "R34")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U9")
+        (pin "2")
+        (pintype "INPUT")))
+    (net
       (code 61)
-      (name "N$15")
+      (name "N$14")
       (class "Default")
       (node
         (ref "R35")
         (pin "1")
         (pintype "PASSIVE"))
       (node
-        (ref "U8")
+        (ref "U9")
+        (pin "3")
+        (pintype "INPUT")))
+    (net
+      (code 62)
+      (name "N$15")
+      (class "Default")
+      (node
+        (ref "R36")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U9")
         (pin "4")
         (pintype "OUTPUT")))
     (net
-      (code 62)
+      (code 63)
       (name "N$16")
       (class "Default")
       (node
@@ -6680,11 +6798,11 @@
         (pin "2")
         (pintype "PASSIVE"))
       (node
-        (ref "R42")
+        (ref "R43")
         (pin "2")
         (pintype "PASSIVE")))
     (net
-      (code 63)
+      (code 64)
       (name "N$17")
       (class "Default")
       (node
@@ -6692,11 +6810,11 @@
         (pin "A5")
         (pintype "BIDIRECTIONAL"))
       (node
-        (ref "R43")
+        (ref "R44")
         (pin "1")
         (pintype "PASSIVE")))
     (net
-      (code 64)
+      (code 65)
       (name "N$18")
       (class "Default")
       (node
@@ -6704,23 +6822,23 @@
         (pin "B5")
         (pintype "BIDIRECTIONAL"))
       (node
-        (ref "R44")
+        (ref "R45")
         (pin "1")
         (pintype "PASSIVE")))
     (net
-      (code 65)
+      (code 66)
       (name "N$19")
       (class "Default")
       (node
-        (ref "R45")
+        (ref "R46")
         (pin "1")
         (pintype "PASSIVE"))
       (node
-        (ref "U12")
+        (ref "U13")
         (pin "8")
         (pintype "INPUT")))
     (net
-      (code 66)
+      (code 67)
       (name "N$2")
       (class "Default")
       (node
@@ -6732,23 +6850,11 @@
         (pin "1")
         (pintype "PASSIVE")))
     (net
-      (code 67)
+      (code 68)
       (name "N$20")
       (class "Default")
       (node
         (ref "Q2")
-        (pin "5")
-        (pintype "INPUT"))
-      (node
-        (ref "R47")
-        (pin "1")
-        (pintype "PASSIVE")))
-    (net
-      (code 68)
-      (name "N$21")
-      (class "Default")
-      (node
-        (ref "Q3")
         (pin "5")
         (pintype "INPUT"))
       (node
@@ -6757,22 +6863,22 @@
         (pintype "PASSIVE")))
     (net
       (code 69)
-      (name "N$22")
+      (name "N$21")
       (class "Default")
       (node
-        (ref "Q4")
+        (ref "Q3")
         (pin "5")
         (pintype "INPUT"))
       (node
-        (ref "R54")
+        (ref "R49")
         (pin "1")
         (pintype "PASSIVE")))
     (net
       (code 70)
-      (name "N$23")
+      (name "N$22")
       (class "Default")
       (node
-        (ref "Q5")
+        (ref "Q4")
         (pin "5")
         (pintype "INPUT"))
       (node
@@ -6781,6 +6887,18 @@
         (pintype "PASSIVE")))
     (net
       (code 71)
+      (name "N$23")
+      (class "Default")
+      (node
+        (ref "Q5")
+        (pin "5")
+        (pintype "INPUT"))
+      (node
+        (ref "R56")
+        (pin "1")
+        (pintype "PASSIVE")))
+    (net
+      (code 72)
       (name "N$24")
       (class "Default")
       (node
@@ -6788,15 +6906,15 @@
         (pin "4")
         (pintype "INPUT"))
       (node
-        (ref "R61")
+        (ref "R62")
         (pin "2")
         (pintype "PASSIVE"))
       (node
-        (ref "R62")
+        (ref "R63")
         (pin "1")
         (pintype "PASSIVE")))
     (net
-      (code 72)
+      (code 73)
       (name "N$25")
       (class "Default")
       (node
@@ -6804,15 +6922,15 @@
         (pin "4")
         (pintype "INPUT"))
       (node
-        (ref "R63")
+        (ref "R64")
         (pin "2")
         (pintype "PASSIVE"))
       (node
-        (ref "R64")
+        (ref "R65")
         (pin "1")
         (pintype "PASSIVE")))
     (net
-      (code 73)
+      (code 74)
       (name "N$26")
       (class "Default")
       (node
@@ -6820,15 +6938,15 @@
         (pin "4")
         (pintype "INPUT"))
       (node
-        (ref "R65")
+        (ref "R66")
         (pin "2")
         (pintype "PASSIVE"))
       (node
-        (ref "R66")
+        (ref "R67")
         (pin "1")
         (pintype "PASSIVE")))
     (net
-      (code 74)
+      (code 75)
       (name "N$27")
       (class "Default")
       (node
@@ -6836,15 +6954,15 @@
         (pin "4")
         (pintype "INPUT"))
       (node
-        (ref "R67")
+        (ref "R68")
         (pin "2")
         (pintype "PASSIVE"))
       (node
-        (ref "R68")
+        (ref "R69")
         (pin "1")
         (pintype "PASSIVE")))
     (net
-      (code 75)
+      (code 76)
       (name "N$3")
       (class "Default")
       (node
@@ -6856,7 +6974,7 @@
         (pin "6")
         (pintype "POWER-OUT")))
     (net
-      (code 76)
+      (code 77)
       (name "N$4")
       (class "Default")
       (node
@@ -6868,7 +6986,7 @@
         (pin "7")
         (pintype "INPUT")))
     (net
-      (code 77)
+      (code 78)
       (name "N$5")
       (class "Default")
       (node
@@ -6880,7 +6998,7 @@
         (pin "6")
         (pintype "POWER-OUT")))
     (net
-      (code 78)
+      (code 79)
       (name "N$6")
       (class "Default")
       (node
@@ -6892,7 +7010,7 @@
         (pin "7")
         (pintype "INPUT")))
     (net
-      (code 79)
+      (code 80)
       (name "N$7")
       (class "Default")
       (node
@@ -6904,7 +7022,7 @@
         (pin "6")
         (pintype "POWER-OUT")))
     (net
-      (code 80)
+      (code 81)
       (name "N$8")
       (class "Default")
       (node
@@ -6916,7 +7034,7 @@
         (pin "7")
         (pintype "INPUT")))
     (net
-      (code 81)
+      (code 82)
       (name "N$9")
       (class "Default")
       (node
@@ -6928,7 +7046,7 @@
         (pin "2")
         (pintype "PASSIVE")))
     (net
-      (code 82)
+      (code 83)
       (name "NRST_S")
       (class "Default")
       (node
@@ -6944,11 +7062,11 @@
         (pin "6")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 83)
+      (code 84)
       (name "PEDAL_HOLD")
       (class "Default")
       (node
-        (ref "R61")
+        (ref "R62")
         (pin "1")
         (pintype "PASSIVE"))
       (node
@@ -6956,7 +7074,7 @@
         (pin "28")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 84)
+      (code 85)
       (name "PEDAL_INH")
       (class "Default")
       (node
@@ -6968,15 +7086,15 @@
         (pin "3")
         (pintype "INPUT"))
       (node
-        (ref "R58")
+        (ref "R59")
         (pin "1")
         (pintype "PASSIVE"))
       (node
-        (ref "U9")
+        (ref "U10")
         (pin "12")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 85)
+      (code 86)
       (name "PEDAL_IN_A")
       (class "Default")
       (node
@@ -6984,15 +7102,15 @@
         (pin "2")
         (pintype "INPUT"))
       (node
-        (ref "R56")
+        (ref "R57")
         (pin "1")
         (pintype "PASSIVE"))
       (node
-        (ref "U9")
+        (ref "U10")
         (pin "8")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 86)
+      (code 87)
       (name "PEDAL_IN_B")
       (class "Default")
       (node
@@ -7000,19 +7118,19 @@
         (pin "2")
         (pintype "INPUT"))
       (node
-        (ref "R57")
+        (ref "R58")
         (pin "1")
         (pintype "PASSIVE"))
       (node
-        (ref "U9")
+        (ref "U10")
         (pin "9")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 87)
+      (code 88)
       (name "PEDAL_IS")
       (class "Default")
       (node
-        (ref "C52")
+        (ref "C53")
         (pin "1")
         (pintype "PASSIVE"))
       (node
@@ -7020,15 +7138,15 @@
         (pin "2")
         (pintype "PASSIVE"))
       (node
-        (ref "R60")
+        (ref "R61")
         (pin "2")
         (pintype "PASSIVE"))
       (node
-        (ref "U9")
+        (ref "U10")
         (pin "38")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 88)
+      (code 89)
       (name "PEDAL_IS_RAW")
       (class "Default")
       (node
@@ -7040,15 +7158,15 @@
         (pin "6")
         (pintype "PASSIVE"))
       (node
-        (ref "R59")
+        (ref "R60")
         (pin "1")
         (pintype "PASSIVE"))
       (node
-        (ref "R60")
+        (ref "R61")
         (pin "1")
         (pintype "PASSIVE")))
     (net
-      (code 89)
+      (code 90)
       (name "PEDAL_OUT_A")
       (class "Default")
       (node
@@ -7064,7 +7182,7 @@
         (pin "8")
         (pintype "PASSIVE")))
     (net
-      (code 90)
+      (code 91)
       (name "PEDAL_OUT_B")
       (class "Default")
       (node
@@ -7080,23 +7198,23 @@
         (pin "8")
         (pintype "PASSIVE")))
     (net
-      (code 91)
+      (code 92)
       (name "PEDAL_POS")
       (class "Default")
       (node
-        (ref "C56")
+        (ref "C57")
         (pin "1")
         (pintype "PASSIVE"))
       (node
-        (ref "R70")
+        (ref "R71")
         (pin "2")
         (pintype "PASSIVE"))
       (node
-        (ref "U9")
+        (ref "U10")
         (pin "4")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 92)
+      (code 93)
       (name "PEDAL_POS_EXT")
       (class "Default")
       (node
@@ -7104,15 +7222,15 @@
         (pin "2")
         (pintype "PASSIVE"))
       (node
-        (ref "R70")
+        (ref "R71")
         (pin "1")
         (pintype "PASSIVE")))
     (net
-      (code 93)
+      (code 94)
       (name "PTO")
       (class "Default")
       (node
-        (ref "R63")
+        (ref "R64")
         (pin "1")
         (pintype "PASSIVE"))
       (node
@@ -7120,7 +7238,7 @@
         (pin "29")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 94)
+      (code 95)
       (name "PTO_COIL_N")
       (class "Default")
       (node
@@ -7136,7 +7254,7 @@
         (pin "5")
         (pintype "PASSIVE")))
     (net
-      (code 95)
+      (code 96)
       (name "RADAR_CLI_RX")
       (class "Default")
       (node
@@ -7144,11 +7262,11 @@
         (pin "3")
         (pintype "PASSIVE"))
       (node
-        (ref "U9")
+        (ref "U10")
         (pin "37")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 96)
+      (code 97)
       (name "RADAR_DATA_TX")
       (class "Default")
       (node
@@ -7156,11 +7274,11 @@
         (pin "4")
         (pintype "PASSIVE"))
       (node
-        (ref "U9")
+        (ref "U10")
         (pin "36")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 97)
+      (code 98)
       (name "RESET_BTN")
       (class "Default")
       (node
@@ -7180,7 +7298,7 @@
         (pin "20")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 98)
+      (code 99)
       (name "RESET_EXT")
       (class "Default")
       (node
@@ -7200,7 +7318,7 @@
         (pin "2")
         (pintype "PASSIVE")))
     (net
-      (code 99)
+      (code 100)
       (name "RESET_SRC")
       (class "Default")
       (node
@@ -7216,7 +7334,7 @@
         (pin "1")
         (pintype "PASSIVE")))
     (net
-      (code 100)
+      (code 101)
       (name "SEAT_COIL_N")
       (class "Default")
       (node
@@ -7232,11 +7350,11 @@
         (pin "5")
         (pintype "PASSIVE")))
     (net
-      (code 101)
+      (code 102)
       (name "SEAT_EMU")
       (class "Default")
       (node
-        (ref "R65")
+        (ref "R66")
         (pin "1")
         (pintype "PASSIVE"))
       (node
@@ -7244,7 +7362,7 @@
         (pin "2")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 102)
+      (code 103)
       (name "STEER_INH")
       (class "Default")
       (node
@@ -7256,15 +7374,15 @@
         (pin "3")
         (pintype "INPUT"))
       (node
-        (ref "R51")
+        (ref "R52")
         (pin "1")
         (pintype "PASSIVE"))
       (node
-        (ref "U9")
+        (ref "U10")
         (pin "7")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 103)
+      (code 104)
       (name "STEER_IN_A")
       (class "Default")
       (node
@@ -7272,15 +7390,15 @@
         (pin "2")
         (pintype "INPUT"))
       (node
-        (ref "R49")
+        (ref "R50")
         (pin "1")
         (pintype "PASSIVE"))
       (node
-        (ref "U9")
+        (ref "U10")
         (pin "5")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 104)
+      (code 105)
       (name "STEER_IN_B")
       (class "Default")
       (node
@@ -7288,19 +7406,19 @@
         (pin "2")
         (pintype "INPUT"))
       (node
-        (ref "R50")
+        (ref "R51")
         (pin "1")
         (pintype "PASSIVE"))
       (node
-        (ref "U9")
+        (ref "U10")
         (pin "6")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 105)
+      (code 106)
       (name "STEER_IS")
       (class "Default")
       (node
-        (ref "C49")
+        (ref "C50")
         (pin "1")
         (pintype "PASSIVE"))
       (node
@@ -7308,15 +7426,15 @@
         (pin "2")
         (pintype "PASSIVE"))
       (node
-        (ref "R53")
+        (ref "R54")
         (pin "2")
         (pintype "PASSIVE"))
       (node
-        (ref "U9")
+        (ref "U10")
         (pin "39")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 106)
+      (code 107)
       (name "STEER_IS_RAW")
       (class "Default")
       (node
@@ -7328,15 +7446,15 @@
         (pin "6")
         (pintype "PASSIVE"))
       (node
-        (ref "R52")
+        (ref "R53")
         (pin "1")
         (pintype "PASSIVE"))
       (node
-        (ref "R53")
+        (ref "R54")
         (pin "1")
         (pintype "PASSIVE")))
     (net
-      (code 107)
+      (code 108)
       (name "STEER_OUT_A")
       (class "Default")
       (node
@@ -7352,7 +7470,7 @@
         (pin "8")
         (pintype "PASSIVE")))
     (net
-      (code 108)
+      (code 109)
       (name "STEER_OUT_B")
       (class "Default")
       (node
@@ -7368,7 +7486,7 @@
         (pin "8")
         (pintype "PASSIVE")))
     (net
-      (code 109)
+      (code 110)
       (name "SWCLK")
       (class "Default")
       (node
@@ -7380,7 +7498,7 @@
         (pin "25")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 110)
+      (code 111)
       (name "SWDIO")
       (class "Default")
       (node
@@ -7392,7 +7510,7 @@
         (pin "24")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 111)
+      (code 112)
       (name "SW_3V3")
       (class "Default")
       (node
@@ -7408,7 +7526,7 @@
         (pin "8")
         (pintype "OUTPUT")))
     (net
-      (code 112)
+      (code 113)
       (name "SW_3V3_SAFE")
       (class "Default")
       (node
@@ -7424,7 +7542,7 @@
         (pin "8")
         (pintype "OUTPUT")))
     (net
-      (code 113)
+      (code 114)
       (name "SW_5V")
       (class "Default")
       (node
@@ -7440,7 +7558,7 @@
         (pin "8")
         (pintype "OUTPUT")))
     (net
-      (code 114)
+      (code 115)
       (name "USB_DM")
       (class "Default")
       (node
@@ -7453,18 +7571,18 @@
         (pintype "BIDIRECTIONAL"))
       (node
         (ref "U10")
+        (pin "13")
+        (pintype "BIDIRECTIONAL"))
+      (node
+        (ref "U11")
         (pin "3")
         (pintype "PASSIVE"))
       (node
-        (ref "U10")
+        (ref "U11")
         (pin "4")
-        (pintype "PASSIVE"))
-      (node
-        (ref "U9")
-        (pin "13")
-        (pintype "BIDIRECTIONAL")))
+        (pintype "PASSIVE")))
     (net
-      (code 115)
+      (code 116)
       (name "USB_DP")
       (class "Default")
       (node
@@ -7477,18 +7595,18 @@
         (pintype "BIDIRECTIONAL"))
       (node
         (ref "U10")
+        (pin "14")
+        (pintype "BIDIRECTIONAL"))
+      (node
+        (ref "U11")
         (pin "1")
         (pintype "PASSIVE"))
       (node
-        (ref "U10")
+        (ref "U11")
         (pin "6")
-        (pintype "PASSIVE"))
-      (node
-        (ref "U9")
-        (pin "14")
-        (pintype "BIDIRECTIONAL")))
+        (pintype "PASSIVE")))
     (net
-      (code 116)
+      (code 117)
       (name "USB_VBUS")
       (class "Default")
       (node
@@ -7508,17 +7626,13 @@
         (pin "B9")
         (pintype "PASSIVE"))
       (node
-        (ref "U10")
+        (ref "U11")
         (pin "5")
         (pintype "PASSIVE")))
     (net
-      (code 117)
+      (code 118)
       (name "VACT")
       (class "Default")
-      (node
-        (ref "C38")
-        (pin "1")
-        (pintype "PASSIVE"))
       (node
         (ref "C39")
         (pin "1")
@@ -7532,7 +7646,7 @@
         (pin "1")
         (pintype "PASSIVE"))
       (node
-        (ref "C50")
+        (ref "C42")
         (pin "1")
         (pintype "PASSIVE"))
       (node
@@ -7540,11 +7654,15 @@
         (pin "1")
         (pintype "PASSIVE"))
       (node
-        (ref "C53")
+        (ref "C52")
         (pin "1")
         (pintype "PASSIVE"))
       (node
         (ref "C54")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "C55")
         (pin "1")
         (pintype "PASSIVE"))
       (node
@@ -7576,35 +7694,35 @@
         (pin "7")
         (pintype "POWER-IN"))
       (node
-        (ref "R38")
+        (ref "R39")
         (pin "1")
         (pintype "PASSIVE"))
       (node
-        (ref "U8")
+        (ref "U9")
         (pin "10")
         (pintype "PASSIVE"))
       (node
-        (ref "U8")
+        (ref "U9")
         (pin "12")
         (pintype "PASSIVE"))
       (node
-        (ref "U8")
+        (ref "U9")
         (pin "13")
         (pintype "PASSIVE"))
       (node
-        (ref "U8")
+        (ref "U9")
         (pin "14")
         (pintype "PASSIVE"))
       (node
-        (ref "U8")
+        (ref "U9")
         (pin "8")
         (pintype "POWER-OUT"))
       (node
-        (ref "U8")
+        (ref "U9")
         (pin "9")
         (pintype "PASSIVE")))
     (net
-      (code 118)
+      (code 119)
       (name "VBAT_F")
       (class "Default")
       (node
@@ -7636,7 +7754,7 @@
         (pin "6")
         (pintype "POWER-IN")))
     (net
-      (code 119)
+      (code 120)
       (name "VBAT_IN")
       (class "Default")
       (node
@@ -7648,7 +7766,7 @@
         (pin "1")
         (pintype "PASSIVE")))
     (net
-      (code 120)
+      (code 121)
       (name "VBAT_PROT")
       (class "Default")
       (node
@@ -7744,47 +7862,47 @@
         (pin "2")
         (pintype "POWER-IN"))
       (node
-        (ref "U7")
-        (pin "15")
-        (pintype "POWER-IN")))
-    (net
-      (code 121)
-      (name "VMID")
-      (class "Default")
-      (node
-        (ref "R36")
-        (pin "1")
-        (pintype "PASSIVE"))
-      (node
-        (ref "U7")
-        (pin "10")
-        (pintype "PASSIVE"))
-      (node
-        (ref "U7")
-        (pin "12")
-        (pintype "PASSIVE"))
-      (node
-        (ref "U7")
-        (pin "13")
-        (pintype "PASSIVE"))
-      (node
-        (ref "U7")
-        (pin "14")
-        (pintype "PASSIVE"))
-      (node
-        (ref "U7")
-        (pin "8")
-        (pintype "POWER-OUT"))
-      (node
-        (ref "U7")
-        (pin "9")
-        (pintype "PASSIVE"))
-      (node
         (ref "U8")
         (pin "15")
         (pintype "POWER-IN")))
     (net
       (code 122)
+      (name "VMID")
+      (class "Default")
+      (node
+        (ref "R37")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U8")
+        (pin "10")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U8")
+        (pin "12")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U8")
+        (pin "13")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U8")
+        (pin "14")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U8")
+        (pin "8")
+        (pintype "POWER-OUT"))
+      (node
+        (ref "U8")
+        (pin "9")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U9")
+        (pin "15")
+        (pintype "POWER-IN")))
+    (net
+      (code 123)
       (name "VSENSE")
       (class "Default")
       (node
@@ -7804,23 +7922,23 @@
         (pin "7")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 123)
+      (code 124)
       (name "WAS")
       (class "Default")
       (node
-        (ref "C55")
+        (ref "C56")
         (pin "1")
         (pintype "PASSIVE"))
       (node
-        (ref "R69")
+        (ref "R70")
         (pin "2")
         (pintype "PASSIVE"))
       (node
-        (ref "U9")
+        (ref "U10")
         (pin "15")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 124)
+      (code 125)
       (name "WAS_EXT")
       (class "Default")
       (node
@@ -7828,31 +7946,31 @@
         (pin "2")
         (pintype "PASSIVE"))
       (node
-        (ref "R69")
+        (ref "R70")
         (pin "1")
         (pintype "PASSIVE")))
     (net
-      (code 125)
+      (code 126)
       (name "WHEEL_L")
       (class "Default")
       (node
-        (ref "C57")
+        (ref "C58")
         (pin "1")
-        (pintype "PASSIVE"))
-      (node
-        (ref "R71")
-        (pin "2")
         (pintype "PASSIVE"))
       (node
         (ref "R72")
         (pin "2")
         (pintype "PASSIVE"))
       (node
-        (ref "U9")
+        (ref "R73")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U10")
         (pin "33")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 126)
+      (code 127)
       (name "WHEEL_L_EXT")
       (class "Default")
       (node
@@ -7864,31 +7982,31 @@
         (pin "2")
         (pintype "PASSIVE"))
       (node
-        (ref "R72")
+        (ref "R73")
         (pin "1")
         (pintype "PASSIVE")))
     (net
-      (code 127)
+      (code 128)
       (name "WHEEL_R")
       (class "Default")
       (node
-        (ref "C58")
+        (ref "C59")
         (pin "1")
-        (pintype "PASSIVE"))
-      (node
-        (ref "R73")
-        (pin "2")
         (pintype "PASSIVE"))
       (node
         (ref "R74")
         (pin "2")
         (pintype "PASSIVE"))
       (node
-        (ref "U9")
+        (ref "R75")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U10")
         (pin "34")
         (pintype "BIDIRECTIONAL")))
     (net
-      (code 128)
+      (code 129)
       (name "WHEEL_R_EXT")
       (class "Default")
       (node
@@ -7900,6 +8018,6 @@
         (pin "3")
         (pintype "PASSIVE"))
       (node
-        (ref "R74")
+        (ref "R75")
         (pin "1")
         (pintype "PASSIVE")))))

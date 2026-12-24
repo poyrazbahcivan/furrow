@@ -180,8 +180,17 @@ def profet(vin, vout, ctrl, label):
     return u
 
 
+# Hardware gate on channel B: switch B can only turn on while the MCU asks for it AND the e-stop NC
+# loop is closed. Pressing the e-stop opens B through this gate even if the supervisor has hung with
+# its outputs stuck high, so the stop no longer depends on one MCU (category 3 for the e-stop function).
+drive_b_gated = Net("DRIVE_B_GATED")
+ug = part("74xGxx", "74LVC1G08", value="74LVC1G08", footprint="Package_TO_SOT_SMD:SOT-23-5", mpn="SN74LVC1G08DBVR")
+ug[1] += drive_b; ug[2] += estop_a; ug[3] += gnd; ug[4] += drive_b_gated; ug[5] += v3s
+c = C("100nF", C0603); c[1] += v3s; c[2] += gnd
+r = R("100k"); r[1] += drive_b; r[2] += gnd   # gate input defined low while the MCU is in reset
+
 profet(vbat, vmid, drive_a, "A")
-profet(vmid, vact, drive_b, "B")
+profet(vmid, vact, drive_b_gated, "B")
 
 
 def rail_sense(rail, mcu_net):

@@ -6,7 +6,7 @@ starts from that netlist (`Pcbnew > File > Import > Netlist`).
 
 | Board | Source | Output | Parts |
 |---|---|---|---|
-| FMB-1 main board | `main-board/furrow_main.py` | `furrow_main.net`, `bom.csv` | 190 parts, 70 BOM lines |
+| FMB-1 main board | `main-board/furrow_main.py` | `furrow_main.net`, `bom.csv` | 193 parts, 71 BOM lines |
 | FRM-1 handheld remote | `remote/furrow_remote.py` | `furrow_remote.net`, `bom.csv` | 41 parts, 27 BOM lines |
 
 ```sh
@@ -44,6 +44,15 @@ removes motion power, the latch drops, and the machine's own seat switch logic s
 engine. The supervisor reads `VMID` (FB_A) and `VACT` (FB_B) and runs a weld test before every
 arm: B held open with A closed must read `VACT` low. A welded switch blocks arming
 (`FS_F_RELAY_FB`).
+
+**Hardware path on channel B.** Switch B's input is `DRIVE_B AND ESTOP_A` through a 74LVC1G08 on
+the safety rail (`DRIVE_B_GATED`). Pressing the e-stop opens switch B in hardware, within the gate
+and BTS7004 turn-off time (microseconds, then tens of microseconds), even if the supervisor has hung
+with both outputs stuck high. Without it, one MCU fault could hold both series switches on. A 100k
+pull-down keeps the gate input low while the MCU is in reset. With `ESTOP_A` high the gate input
+sits at 3.3 V x 10k / 12k = 2.75 V, above the gate's 2.0 V VIH at 3.3 V. The supervisor still
+sees both e-stop channels, and its 30 ms feedback window covers the hardware opening B before
+firmware does. See docs/safety/pl-estimate.md.
 
 The beacon runs from `VBAT_PROT` on purpose, so the warning light still works while the
 machine is disarmed or stopped.
