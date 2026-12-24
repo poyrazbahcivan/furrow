@@ -272,7 +272,8 @@ ul[1] += dp; ul[6] += dp; ul[3] += dm; ul[4] += dm; ul["VBUS"] += vbus; ul["GND"
 ue["USB_D+"] += dp; ue["USB_D-"] += dm
 
 # BMI088 IMU (SPI, both dies on one bus)
-ui = part("Sensor_Motion", "BMI088", mpn="BMI088")
+# Footprint from the data sheet (hardware/footprints/make_bmi088.py): KiCad 10.0 does not ship one.
+ui = part("Sensor_Motion", "BMI088", footprint="Furrow:BMI088_LGA-16_3x4.5mm_P0.5mm", mpn="BMI088")
 ui["VDD"] += v3; ui["VDDIO"] += v3
 for p in ui.get_pins("GNDA"):
     p += gnd

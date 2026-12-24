@@ -219,7 +219,7 @@ furrow_main = SchLib(tool=SKIDL).add_parts(*[
             Pin(num='4',name='I/O2',func=pin_types.PASSIVE,unit=1),
             Pin(num='5',name='VBUS',func=pin_types.PASSIVE,unit=1),
             Pin(num='6',name='I/O1',func=pin_types.PASSIVE,unit=1)], 'unit_defs':[] }),
-        Part(**{ 'name':'BMI088', 'dest':TEMPLATE, 'tool':SKIDL, 'aliases':Alias({'BMI088'}), 'ref_prefix':'U', 'fplist':['Package_LGA:Bosch_LGA-16_4.5x3mm_P0.5mm_LayoutBorder7x1y_ClockwisePinNumbering'], 'footprint':'Package_LGA:Bosch_LGA-16_4.5x3mm_P0.5mm_LayoutBorder7x1y_ClockwisePinNumbering', 'keywords':'Bosch-Sensortec inertial-measurement-unit IMU', 'description':'Accelerometer, Gyroscope, 6-Axis Sensor, I2C / SPI interface, LGA-16', 'datasheet':'https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bmi088-ds001.pdf', 'pins':[
+        Part(**{ 'name':'BMI088', 'dest':TEMPLATE, 'tool':SKIDL, 'aliases':Alias({'BMI088'}), 'ref_prefix':'U', 'fplist':['Package_LGA:Bosch_LGA-16_4.5x3mm_P0.5mm_LayoutBorder7x1y_ClockwisePinNumbering'], 'footprint':'Furrow:BMI088_LGA-16_3x4.5mm_P0.5mm', 'keywords':'Bosch-Sensortec inertial-measurement-unit IMU', 'description':'Accelerometer, Gyroscope, 6-Axis Sensor, I2C / SPI interface, LGA-16', 'datasheet':'https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bmi088-ds001.pdf', 'pins':[
             Pin(num='1',name='INT2',func=pin_types.BIDIR,unit=1),
             Pin(num='2',name='GNDA',func=pin_types.PASSIVE,unit=1),
             Pin(num='3',name='VDD',func=pin_types.PWRIN,unit=1),

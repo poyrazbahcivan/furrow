@@ -4816,14 +4816,14 @@
       (ref "U12")
       (value "BMI088")
       (description "Accelerometer, Gyroscope, 6-Axis Sensor, I2C / SPI interface, LGA-16")
-      (footprint "Package_LGA:Bosch_LGA-16_4.5x3mm_P0.5mm_LayoutBorder7x1y_ClockwisePinNumbering")
+      (footprint "Furrow:BMI088_LGA-16_3x4.5mm_P0.5mm")
       (fields
         (field
           (name "MPN") "BMI088")
         (field
           (name "Description") "Accelerometer, Gyroscope, 6-Axis Sensor, I2C / SPI interface, LGA-16")
         (field
-          (name "Footprint") "Package_LGA:Bosch_LGA-16_4.5x3mm_P0.5mm_LayoutBorder7x1y_ClockwisePinNumbering")
+          (name "Footprint") "Furrow:BMI088_LGA-16_3x4.5mm_P0.5mm")
         (field
           (name "Datasheet") "https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bmi088-ds001.pdf")
         (field

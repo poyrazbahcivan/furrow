@@ -62,13 +62,13 @@ jobs:
       - name: generate netlists, fail on any ERC error or warning
         run: |
           for b in main-board/furrow_main remote/furrow_remote base-station/furrow_base; do
-            .venv/bin/python hardware/$b.py | tee gen.txt
+            (cd hardware/$(dirname $b) && ../../.venv/bin/python $(basename $b).py) | tee gen.txt
             ! grep -E "ERC (ERROR|WARNING)" gen.txt
           done
       - run: .venv/bin/python tools/check_pinmap.py
       - run: python3 tools/check_footprints.py
       - name: committed netlists are up to date
-        run: git diff --exit-code -- hardware/
+        run: git diff --exit-code -- hardware/ ':!hardware/*/*.log'  # logs record local paths
   cad:
     name: mechanical CAD (CadQuery STEP and SVG export)
     runs-on: ubuntu-24.04
