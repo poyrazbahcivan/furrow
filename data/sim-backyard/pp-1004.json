@@ -1,0 +1,59 @@
+{
+  "completed": true,
+  "coverage": 0.9743055432920692,
+  "cutOutsideArea_m2": 7.735000000000001,
+  "distance_m": 1171.2177463826831,
+  "doubleCutFraction": 0.3736617607965393,
+  "endReason": "completed",
+  "estimator": {
+    "degradedTime_s": 99.8,
+    "headErrRms_rad": 0.005527682346442894,
+    "neesDegraded": 3.6893454637391314,
+    "neesFixed": 1.6627677199890858,
+    "neesMean": 1.8391409367238523,
+    "posErrMax_m": 0.35368827139864845,
+    "posErrRmsDegraded_m": 0.08991873960528451,
+    "posErrRmsFixed_m": 0.0184648188590927,
+    "posErrRms_m": 0.031858246820890015
+  },
+  "events": {
+    "collisionSamples": 0,
+    "faults": 0,
+    "pausesGnss": 0,
+    "pausesObstacle": 3,
+    "safetyStops": 0
+  },
+  "firstFault": {
+    "code": 0,
+    "t": -1.0
+  },
+  "firstSafetyStop": {
+    "causes": 0,
+    "t": -1.0
+  },
+  "maxFenceExcursion_m": 0.662988579850961,
+  "minObstacleClearance_m": 0.45547784101580135,
+  "missedArea_m2": 21.825000000000003,
+  "mowableArea_m2": 849.4288811981678,
+  "plan": {
+    "cells": 4,
+    "estimatedTime_s": 954.5069388238963,
+    "headlandPasses": 4,
+    "mowableArea_m2": 849.4288811981678,
+    "pathLength_m": 1185.4606904928396,
+    "swaths": 30,
+    "sweepAngle_rad": -0.030543261909900768,
+    "transitFallbacks": 0,
+    "turns": 26
+  },
+  "scenario": "backyard",
+  "seed": 1004,
+  "stopDistances_m": [],
+  "stopTimes_s": [],
+  "time_s": 1146.8119999797934,
+  "xte": {
+    "max_m": 0.4182898157563123,
+    "p95_m": 0.13346910319317393,
+    "rms_m": 0.0644557552751485
+  }
+}

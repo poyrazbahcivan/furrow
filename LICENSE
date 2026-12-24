@@ -9,6 +9,8 @@ Hardware design files (hardware/: circuit scripts, netlists, BOMs, and future CA
   full text in LICENSES/CERN-OHL-S-2.0.txt
   Copyright 2024-2026 Poyraz Bahcivan
 
+The simulation dataset in data/ is licensed under CC BY 4.0.
+
 Third-party code keeps its own licence: third_party/ (KiCad libraries, CC-BY-SA 4.0 with the
 KiCad library exception), Clipper2 (Boost Software License 1.0) and the IBM Plex Sans and
 IBM Plex Mono fonts in site/assets/fonts/ (Copyright IBM Corp., SIL Open Font License 1.1,

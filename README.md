@@ -76,6 +76,7 @@ flowchart LR
   radar["IWR6843 radar"] --> app
   bumper["Bumper, tilt"] --> safety
   console["Ops console<br/>PWA over Wi-Fi"] -. "plan, start, pause" .-> app
+  base["RTK base station<br/>UM980, ESP32-S3"] -. "signed RTCM, ESP-NOW" .-> app
 ```
 
 The same C++17 core (EKF, Dubins coverage planner, pure pursuit) runs on the ESP32-S3, in the native simulator and in the browser as WebAssembly. CI checks that the WebAssembly build plans the exact same path as the native one.
@@ -86,12 +87,13 @@ The same C++17 core (EKF, Dubins coverage planner, pure pursuit) runs on the ESP
 - **Fails to a stop.** With power gone the pedal latch releases and the factory spring returns the hydrostatic pedal to neutral; the seat relay drops so the engine's own kill circuit fires.
 - **Authenticated heartbeat.** Remote frames carry SipHash-2-4 tags with counters and a flash-persisted epoch, so a replayed frame is rejected even after the supervisor restarts. Miss 300 ms and the machine stops.
 - **Plans a tractor can drive.** Passes are joined with Dubins curves at the tractor's 1.2 m turning radius instead of zigzags a lawn tractor cannot turn.
-- **An honest filter.** The EKF's mean NEES is 2.06 against an ideal of 2, so the uncertainty it reports is the one the geofence relies on.
+- **A filter that is checked for honesty.** Mean NEES is 1.80 with RTK fixed against an ideal of 2. Under tree canopy it rises to 4.75, so float-mode noise is being retuned (see [validation report](docs/validation/report.md)).
 - **A safety case, not a claim.** [HARA, requirements, FMEA, fault tree, PL estimate and threat model](docs/safety/), designed toward ISO 13849 category 3. Not certified.
 
 <details>
 <summary>What did not work, and what the work found</summary>
 
+- **Overconfident under trees.** In RTK float under the canopy the filter's NEES averages 4.75 instead of 2: it claims more certainty than it has. The float measurement noise needs retuning before field use.
 - **Double cutting is high.** 37.5% of the cut area is mowed twice, mostly where headland turns overlap the passes. The coverage is complete but the time cost is real; a headland-aware pass order is the next planner change to try.
 - **Stanley did not finish 2 runs of 200**, and the worst stopped at 52% cut. Pure pursuit held the line three times tighter and finished every run, so it ships.
 - **PL d is not yet earned.** The estimate gives MTTFd high and DCavg 82% (low), but the common-cause score is 55 against the 65 needed. It reaches PL d once the planned CCF measures are done ([`docs/safety/pl-estimate.md`](docs/safety/pl-estimate.md)).
