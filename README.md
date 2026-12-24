@@ -8,7 +8,9 @@
   <a href="site/ops/">Ops console</a> ·
   <a href="docs/safety/">Safety case</a> ·
   <a href="hardware/">Hardware</a> ·
-  <a href="results/">Results</a>
+  <a href="results/">Results</a> ·
+  <a href="docs/pdf/furrow-paper.pdf">Paper</a> ·
+  <a href="docs/pdf/datasheet.pdf">Datasheet</a>
 </p>
 
 [![ci](https://github.com/poyrazbahcivan/furrow/actions/workflows/ci.yml/badge.svg)](https://github.com/poyrazbahcivan/furrow/actions/workflows/ci.yml)
@@ -83,7 +85,7 @@ The same C++17 core (EKF, Dubins coverage planner, pure pursuit) runs on the ESP
 
 ## Engineering highlights
 
-- **Two independent stop channels.** Switch A belongs to the safety processor, switch B to the navigation processor through a 74LVC1G08 gate that the e-stop holds low. Before every arm the supervisor opens each switch in turn and checks the rail drops, so a welded switch is caught before the machine moves.
+- **Two stop channels, one of them without software.** The supervisor drives two high-side switches in series. The second switch's input passes through a 74LVC1G08 gate that the e-stop holds low, so the e-stop cuts motion power even if the supervisor hangs with its outputs stuck high. Before every arm it holds the second switch open while the first closes and checks the rail stays dead, so a welded switch is caught before the machine moves.
 - **Fails to a stop.** With power gone the pedal latch releases and the factory spring returns the hydrostatic pedal to neutral; the seat relay drops so the engine's own kill circuit fires.
 - **Authenticated heartbeat.** Remote frames carry SipHash-2-4 tags with counters and a flash-persisted epoch, so a replayed frame is rejected even after the supervisor restarts. Miss 300 ms and the machine stops.
 - **Plans a tractor can drive.** Passes are joined with Dubins curves at the tractor's 1.2 m turning radius instead of zigzags a lawn tractor cannot turn.
@@ -122,16 +124,25 @@ make -C firmware/safety-stm32g0 && make -C firmware/remote     # STM32G071 image
 sim/wasm/build.sh site/sim/furrow.wasm                          # browser build
 (cd hardware/main-board && ../../.venv/bin/python furrow_main.py)   # netlist + BOM
 python3 tools/pl_estimate.py                                    # ISO 13849 PL estimate
+./build/sim/furrow-hil --virtual                                # HIL bench (--serial /dev/ttyUSB0 for a board)
+python3 ground/furrow_logger.py selftest                        # ground station logger
+.venv/bin/pip install cadquery && .venv/bin/python cad/furrow_cad.py   # STEP, STL, SVG
+python3 business/unit_economics.py                              # cost model and cost-down
+make -C docs/paper                                              # paper PDF (pdflatex)
 ```
 
 ```
 core/        C++17 estimation, planning, control; safety logic in C
 firmware/    ESP32-S3 application, STM32G071 supervisor, remote
-hardware/    SKiDL netlists for the main board and remote, BOM, pin maps
+hardware/    SKiDL netlists for the main board, remote and base station, BOM, pin maps
+cad/         CadQuery parts (steering gear, brackets, mounts) and hand checks
 sim/         physics simulator, Monte Carlo, scenarios, WebAssembly build
 site/        website and the ops console (installable PWA)
 docs/safety/ HARA, requirements, FMEA, fault tree, PL estimate, threat model
-results/     Monte Carlo outputs behind every number above
+results/     Monte Carlo and HIL outputs behind every number above
+ground/      telemetry logger (SQLite, CSV export)
+business/    unit economics, cost-down, pilot, campaign and launch drafts
+docs/pdf/    paper, datasheet, poster, pitch deck
 tests/       host tests, including the safety model checker
 ```
 

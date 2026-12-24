@@ -17,4 +17,5 @@ gh api -X PUT "repos/$REPO/private-vulnerability-reporting"
 
 # Release with notes.
 gh release create v0.1.0 --repo "$REPO" --title "Furrow v0.1.0" --notes-file docs/releases/v0.1.0.md \
-  docs/film/furrow-console-dark.webm docs/film/furrow-console-light.webm
+  docs/film/furrow-console-dark.webm docs/film/furrow-console-light.webm \
+  docs/pdf/furrow-paper.pdf docs/pdf/datasheet.pdf docs/pdf/poster.pdf docs/pdf/deck.pdf
