@@ -275,6 +275,41 @@ class Builder {
   }
 };
 
+// Row order inside a cell for a vehicle that cannot turn into the adjacent row.
+// "Lands" (racetrack) pattern: in blocks of 2m rows go out on row i and back on row i+m, so every
+// turn spans m or m-1 rows (>= `need`, one turning diameter) and is a plain U-turn. Blocks
+// alternate normal/mirrored so the step between blocks also spans m+1 rows. Leftover rows fall
+// back to a smaller land if possible, else adjacent rows (bulb turns, the headland is sized for them).
+std::vector<int> landsOrder(int n, int need) {
+  std::vector<int> order;
+  if (need <= 1 || n < 2 * (need + 1)) {
+    for (int i = 0; i < n; ++i) order.push_back(i);
+    return order;
+  }
+  const int m = need + 1;
+  int b = 0;
+  bool mirrored = false;
+  while (n - b >= 2 * m) {
+    for (int i = 0; i < m; ++i) {
+      if (!mirrored) { order.push_back(b + i); order.push_back(b + m + i); }
+      else { order.push_back(b + m + i); order.push_back(b + i); }
+    }
+    b += 2 * m;
+    mirrored = !mirrored;
+  }
+  const int k = n - b;
+  const int mm = (k + 1) / 2;
+  if (k >= 2 && mm - 1 >= need) {
+    for (int i = 0; i < mm; ++i) {
+      if (b + i < n) order.push_back(b + i);
+      if (b + mm + i < n) order.push_back(b + mm + i);
+    }
+  } else {
+    for (int i = b; i < n; ++i) order.push_back(i);
+  }
+  return order;
+}
+
 size_t nearestVertex(const Ring& r, Vec2 p) {
   size_t best = 0;
   double bd = std::numeric_limits<double>::infinity();
@@ -452,8 +487,13 @@ CoveragePlan planCoverage(const Region& lawnIn, const std::vector<Ring>& noGo, c
     }
     if (bestCell < 0) break;
     used[bestCell] = 1;
-    auto segs = cells[bestCell];
-    if (bestOpt & 1) std::reverse(segs.begin(), segs.end());
+    auto rows = cells[bestCell];
+    if (bestOpt & 1) std::reverse(rows.begin(), rows.end());
+    // Row spacing of this cell and the number of rows one turning diameter spans.
+    const double spacing = rows.size() > 1 ? std::fabs(rows[1].y - rows[0].y) : w;
+    const int need = static_cast<int>(std::ceil(2 * P.minTurnRadius / std::max(spacing, 0.05) - 1e-9));
+    std::vector<Seg1D> segs;
+    for (int idx : landsOrder(static_cast<int>(rows.size()), need)) segs.push_back(rows[size_t(idx)]);
     bool leftToRight = !(bestOpt & 2);
     bool firstInCell = true;
     for (const auto& s : segs) {
