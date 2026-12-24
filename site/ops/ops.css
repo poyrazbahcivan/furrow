@@ -91,8 +91,8 @@ h2 { font-size: 0.9375rem; font-weight: 700; margin: 0 0 0.5rem; }
 .btn:active:not(:disabled) { background: color-mix(in srgb, var(--ink) 16%, transparent); }
 .btn:disabled { opacity: 0.4; cursor: not-allowed; }
 .btn.primary { background: var(--packet); color: var(--on-packet); border-color: var(--packet); }
-.btn.primary:hover:not(:disabled) { background: #e65500; }
-.btn.primary:active:not(:disabled) { background: #cc4c00; }
+.btn.primary:hover:not(:disabled) { background: #ff7424; }
+.btn.primary:active:not(:disabled) { background: #ff8a47; }  /* lighter on press keeps ink text above 7:1 */
 .btn.stop { background: var(--estop); border-color: var(--estop); color: #fff; }   /* same red in both themes */
 .btn.stop:hover:not(:disabled), .btn.stop:active:not(:disabled) { background: var(--estop); filter: brightness(0.9); }
 .btn.primary:disabled { background: transparent; border-color: var(--line); color: var(--muted); opacity: 1; }

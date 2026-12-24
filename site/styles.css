@@ -39,15 +39,12 @@
   --on-packet: #141414;
   --ink: #141414;
   --stock: #f7f7f5;
-  --stock-2: #ececE8;
   --rule: #141414;
   --muted: #3d3d3a;
-  --grass: #5f8f3c;
-  --grass-cut-a: #8fbf62;
-  --grass-cut-b: #6f9f46;
-  --tree: #2d5328;
-  --bed: #8a5a3b;
-  --stamp: #c21d12;
+  --grass: #4c7431;     /* same lawn inks as the live window (site/app/lawn.mjs) */
+  --grass-cut: #86b75a;
+  --stripe-a: #a3d072;
+  --stripe-b: #6f9f45;
   --focus: #141414;
 
   --font-display: "Archivo Narrow", "Archivo", system-ui, sans-serif;
@@ -78,15 +75,13 @@
   :root {
     --ink: #f1efea;
     --stock: #141311;
-    --stock-2: #1f1d1a;
     --rule: #f1efea;
     --muted: #c9c6bf;
-    --stamp: #ff6b5e;
     --focus: #f1efea;
   }
 }
-:root[data-theme="light"] { color-scheme: light; --ink: #141414; --stock: #f7f7f5; --stock-2: #ececE8; --rule: #141414; --muted: #3d3d3a; --stamp: #c21d12; --focus: #141414; }
-:root[data-theme="dark"] { color-scheme: dark; --ink: #f1efea; --stock: #141311; --stock-2: #1f1d1a; --rule: #f1efea; --muted: #c9c6bf; --stamp: #ff6b5e; --focus: #f1efea; }
+:root[data-theme="light"] { color-scheme: light; --ink: #141414; --stock: #f7f7f5;--rule: #141414; --muted: #3d3d3a;--focus: #141414; }
+:root[data-theme="dark"] { color-scheme: dark; --ink: #f1efea; --stock: #141311;--rule: #f1efea; --muted: #c9c6bf;--focus: #f1efea; }
 
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -221,8 +216,9 @@ img, svg, canvas { display: block; max-width: 100%; }
 .pb-note { margin: 0; font-size: var(--step--1); color: var(--muted); }
 .rows { width: 100%; height: auto; }
 .rows .row-field { fill: var(--grass); }
-.rows .row-head { fill: var(--grass-cut-b); stroke: #141414; stroke-width: 2; }
-.rows .row-pass path { stroke: var(--grass-cut-a); stroke-width: 26; }
+.rows .row-head { fill: var(--grass-cut); stroke: #141414; stroke-width: 2; }
+.rows .row-pass path { stroke: var(--stripe-a); stroke-width: 26; }
+.rows .row-pass path:nth-child(even) { stroke: var(--stripe-b); }
 .rows .row-turn-c { fill: none; stroke: #141414; stroke-width: 2.5; stroke-dasharray: 5 4; }
 .rows .row-dim-r { stroke: #141414; stroke-width: 2; }
 .rows .row-dim path { stroke: #141414; stroke-width: 2; }
