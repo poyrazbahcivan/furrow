@@ -9,8 +9,10 @@ constexpr int kGnssUart = 1, kGnssTx = 17, kGnssRx = 18, kGnssBaud = 460800;
 constexpr int kLinkUart = 2, kLinkTx = 21, kLinkRx = 47, kLinkBaud = 460800;
 // 60 GHz radar (TI IWR6843AOP), UART0 data port; console is on native USB
 constexpr int kRadarUart = 0, kRadarTx = 43, kRadarRx = 44, kRadarBaud = 921600;
-// IMU (TDK ICM-42688-P), SPI2
-constexpr int kImuSck = 12, kImuMosi = 11, kImuMiso = 13, kImuCs = 10, kImuInt = 9;
+// IMU (Bosch BMI088: separate gyro and accel dies, built for high-vibration robots), SPI2
+constexpr int kImuSck = 12, kImuMosi = 11, kImuMiso = 13, kImuCsGyro = 10, kImuCsAccel = 14, kImuInt = 9;
+// GNSS pulse-per-second (latency calibration)
+constexpr int kGnssPps = 42;
 // Steering column motor: two smart half-bridges (Infineon BTN8982TA: IN_A, IN_B), shared inhibit (INH)
 constexpr int kSteerInA = 5, kSteerInB = 6, kSteerInh = 7;
 // Pedal actuator: two smart half-bridges

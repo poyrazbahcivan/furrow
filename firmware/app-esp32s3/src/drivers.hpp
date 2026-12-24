@@ -4,7 +4,7 @@
 
 namespace fw {
 
-// ICM-42688-P gyro, sampled at 1 kHz by imuTask and averaged per 10 ms control cycle.
+// BMI088 gyro, sampled at 1 kHz by imuTask and averaged per 10 ms control cycle.
 bool imuInit();
 bool imuReadGyroZ(float* radPerS);  // one sample, rad/s, ENU (counter-clockwise positive)
 

@@ -15,20 +15,23 @@
 
 namespace fw {
 
-// ---------------------------------------------------------------- IMU (ICM-42688-P)
+// ---------------------------------------------------------------- IMU (BMI088 gyro)
+// Gyro die: CHIP_ID 0x00 = 0x0F, RANGE 0x0F = 0x03 (+-250 dps, 131.072 LSB/dps), BANDWIDTH 0x10 =
+// 0x02 (ODR 1 kHz, filter 116 Hz). Sampled at 1 kHz and box-car averaged over each 10 ms control
+// period: the average's first null sits at 100 Hz, so engine and blade vibration alias weakly.
+// Gyro SPI reads return data right after the address byte (the accel die needs a dummy byte).
 namespace {
-spi_device_handle_t g_imu = nullptr;
-constexpr uint8_t kWhoAmI = 0x75, kPwrMgmt0 = 0x4E, kGyroCfg0 = 0x4F, kAccelCfg0 = 0x50, kGyroAccelCfg0 = 0x52;
-constexpr uint8_t kGyroZ1 = 0x29;
-constexpr float kGyroLsbPerDps = 131.0f;  // +-250 dps
+spi_device_handle_t g_gyro = nullptr;
+constexpr uint8_t kGyroChipId = 0x00, kGyroRange = 0x0F, kGyroBw = 0x10, kGyroZLsb = 0x06;
+constexpr float kGyroLsbPerDps = 131.072f;
 
-uint8_t imuReg(uint8_t reg, uint8_t val, bool read) {
+uint8_t gyroReg(uint8_t reg, uint8_t val, bool read) {
   spi_transaction_t t = {};
   t.length = 16;
   t.flags = SPI_TRANS_USE_TXDATA | SPI_TRANS_USE_RXDATA;
   t.tx_data[0] = read ? (reg | 0x80) : reg;
   t.tx_data[1] = val;
-  spi_device_polling_transmit(g_imu, &t);
+  spi_device_polling_transmit(g_gyro, &t);
   return t.rx_data[1];
 }
 }  // namespace
@@ -42,28 +45,27 @@ bool imuInit() {
   bus.quadhd_io_num = -1;
   if (spi_bus_initialize(SPI2_HOST, &bus, SPI_DMA_DISABLED) != ESP_OK) return false;
   spi_device_interface_config_t dev = {};
-  dev.clock_speed_hz = 10 * 1000 * 1000;
+  dev.clock_speed_hz = 8 * 1000 * 1000;  // BMI088 max 10 MHz
   dev.mode = 0;
-  dev.spics_io_num = board::kImuCs;
+  dev.spics_io_num = board::kImuCsGyro;
   dev.queue_size = 1;
-  if (spi_bus_add_device(SPI2_HOST, &dev, &g_imu) != ESP_OK) return false;
-  if (imuReg(kWhoAmI, 0, true) != 0x47) return false;
-  imuReg(kGyroCfg0, (3u << 5) | 0x06, false);  // +-250 dps, ODR 1 kHz
-  imuReg(kAccelCfg0, (3u << 5) | 0x06, false); // +-2 g, ODR 1 kHz
-  imuReg(kGyroAccelCfg0, 0x77, false);         // UI filters: BW = ODR/40 = 25 Hz (anti-alias for 100 Hz use)
-  imuReg(kPwrMgmt0, 0x0F, false);              // gyro + accel low-noise mode
-  delayMicroseconds(300);                      // datasheet: no register writes for 200 us after mode change
-  return true;
+  if (spi_bus_add_device(SPI2_HOST, &dev, &g_gyro) != ESP_OK) return false;
+  pinMode(board::kImuCsAccel, OUTPUT);
+  digitalWrite(board::kImuCsAccel, HIGH);  // accel die deselected (not used by the estimator)
+  if (gyroReg(kGyroChipId, 0, true) != 0x0F) return false;
+  gyroReg(kGyroRange, 0x03, false);
+  gyroReg(kGyroBw, 0x02, false);
+  delay(30);  // gyro start-up time after configuration
+  return gyroReg(kGyroRange, 0, true) == 0x03;
 }
 
 bool imuReadGyroZ(float* out) {
   spi_transaction_t t = {};
   t.length = 24;
   t.flags = SPI_TRANS_USE_TXDATA | SPI_TRANS_USE_RXDATA;
-  t.tx_data[0] = kGyroZ1 | 0x80;
-  if (spi_device_polling_transmit(g_imu, &t) != ESP_OK) return false;
-  const int16_t raw = static_cast<int16_t>((t.rx_data[1] << 8) | t.rx_data[2]);
-  if (raw == -32768) return false;  // invalid-data marker
+  t.tx_data[0] = kGyroZLsb | 0x80;
+  if (spi_device_polling_transmit(g_gyro, &t) != ESP_OK) return false;
+  const int16_t raw = static_cast<int16_t>(t.rx_data[1] | (t.rx_data[2] << 8));  // LSB first
   *out = (raw / kGyroLsbPerDps) * static_cast<float>(M_PI / 180.0);
   return true;
 }

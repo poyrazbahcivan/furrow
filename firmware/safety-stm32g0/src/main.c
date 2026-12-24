@@ -16,22 +16,23 @@ static void lora_delay(void* c, uint32_t us) { (void)c; hal_delay_us(us); }
 static void lora_reset(void* c, bool a) { (void)c; hal_pin_write(P_LORA_NRST, !a); }
 static const sx_bus_t g_lora = {0, lora_select, lora_xfer, lora_busy, lora_delay, lora_reset};
 
-/* LIS2DW12: WHO_AM_I 0x0F = 0x44; CTRL1 0x20 = 0x44 (50 Hz, high-performance); CTRL6 0x25 = 0 (+-2 g) */
+/* LIS3DH: WHO_AM_I 0x0F = 0x33; CTRL_REG1 0x20 = 0x57 (100 Hz, X/Y/Z on); CTRL_REG4 0x23 = 0x88
+ * (block data update, +-2 g, high-resolution 12-bit -> 1 mg/LSB) */
 static bool acc_init(void) {
   uint8_t who = 0;
-  if (!hal_i2c_read(ACC_ADDR, 0x0F, &who, 1) || who != 0x44) return false;
-  return hal_i2c_write(ACC_ADDR, 0x20, 0x44) && hal_i2c_write(ACC_ADDR, 0x25, 0x00);
+  if (!hal_i2c_read(ACC_ADDR, 0x0F, &who, 1) || who != 0x33) return false;
+  return hal_i2c_write(ACC_ADDR, 0x20, 0x57) && hal_i2c_write(ACC_ADDR, 0x23, 0x88);
 }
 
 static bool acc_tilt(int32_t* mdeg) {
   uint8_t d[6];
-  if (!hal_i2c_read(ACC_ADDR, 0x28, d, 6)) return false;
-  const int32_t x = (int16_t)(d[0] | d[1] << 8) >> 2;
-  const int32_t y = (int16_t)(d[2] | d[3] << 8) >> 2;
-  const int32_t z = (int16_t)(d[4] | d[5] << 8) >> 2;
-  /* Plausibility: |g| within 0.5..1.5 g (0.244 mg/LSB -> 1 g = 4098 LSB) */
+  if (!hal_i2c_read(ACC_ADDR, 0x28 | 0x80, d, 6)) return false; /* MSB of SUB = auto-increment */
+  const int32_t x = (int16_t)(d[0] | d[1] << 8) >> 4;
+  const int32_t y = (int16_t)(d[2] | d[3] << 8) >> 4;
+  const int32_t z = (int16_t)(d[4] | d[5] << 8) >> 4;
+  /* Plausibility: |g| within 0.5..1.5 g (1 mg/LSB) */
   const int64_t g2 = (int64_t)x * x + (int64_t)y * y + (int64_t)z * z;
-  if (g2 < 2049LL * 2049 || g2 > 6147LL * 6147) return false;
+  if (g2 < 500LL * 500 || g2 > 1500LL * 1500) return false;
   *mdeg = ft_tilt_mdeg(x, y, z);
   return true;
 }
@@ -80,7 +81,7 @@ int main(void) {
 
     sa_pins_t p;
     p.estop_a_closed = hal_pin_read(P_ESTOP_A);
-    p.estop_b_open = hal_pin_read(P_ESTOP_B);
+    p.estop_b_pressed = hal_pin_read(P_ESTOP_B);
     p.bumper_pressed = hal_pin_read(P_BUMPER);
     p.reset_pressed = hal_pin_read(P_RESET);
     p.fb_drive_a = hal_pin_read(P_FB_A);
