@@ -29,3 +29,5 @@ docs/brand/frames/
 docs/film/*.webm
 rtk_pairing_local.h
 .pio/
+!cad/out/
+cad/out/*.stl
