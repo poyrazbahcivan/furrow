@@ -406,3 +406,40 @@ TEST(remote_firmware_end_to_end) {
 }
 
 RUN_TESTS()
+
+TEST(replay_after_supervisor_restart_rejected) {
+  // Before the restart: the remote runs in epoch 3; the supervisor accepts and queues it to persist.
+  Rig r;
+  r.remoteAlive = false;
+  r.run(10);
+  r.rArm = true;
+  const uint32_t recorded = (3u << 16) | 41u;   // an attacker records this arm frame
+  CHECK(r.sendRemote(recorded));
+  CHECK(sa_remote_epoch_to_save(&r.sa) == 3);
+  sa_remote_epoch_saved(&r.sa);
+  CHECK(sa_remote_epoch_to_save(&r.sa) == 0);
+  // Restart: RAM is gone, the persisted epoch (3) is restored from flash.
+  Rig after;
+  after.remoteAlive = false;
+  sa_restore_remote_epoch(&after.sa, 3);
+  after.rArm = true;
+  CHECK(!after.sendRemote(recorded));            // the recorded frame is a replay now
+  CHECK(!after.sendRemote((3u << 16) | 900u));   // so is anything else from the old epoch
+  after.rArm = false;
+  CHECK(after.sendRemote((4u << 16) | 1u));      // the remote, switched off and on, is accepted
+  CHECK(sa_remote_epoch_to_save(&after.sa) == 4);
+  // Exhausted epoch space accepts nothing until the remote is re-paired.
+  Rig full;
+  sa_restore_remote_epoch(&full.sa, 0xFFFFu);
+  CHECK(!full.sendRemote(0xFFFFFFFEu));
+}
+
+TEST(epoch_not_persisted_while_armed) {
+  Rig r;
+  r.run(10);
+  r.sa.fs.state = FS_ARMED;
+  CHECK(r.sendRemote((7u << 16) | 1u));
+  CHECK(sa_remote_epoch_to_save(&r.sa) == 0);   // a flash write would stall the safety loop
+  r.sa.fs.state = FS_SAFE;
+  CHECK(sa_remote_epoch_to_save(&r.sa) == 7);
+}

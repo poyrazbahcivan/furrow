@@ -44,6 +44,8 @@ typedef struct {
   uint32_t remote_last_ms;
   bool remote_seen;
   uint32_t remote_counter;
+  uint16_t remote_epoch_saved;   /* highest remote epoch already persisted in flash */
+  uint16_t remote_epoch_pending; /* newer epoch accepted, to persist when disarmed (0 = none) */
   fp_remote_msg_t remote;
   uint32_t remote_rejects;
   /* Debounce (5 ms) for mechanical buttons; e-stop channels are NOT debounced (the state machine's
@@ -64,6 +66,14 @@ typedef struct {
 } sa_t;
 
 void sa_init(sa_t* s, const uint8_t key[16], uint32_t remote_id);
+/* Replay protection across supervisor restarts: call after sa_init with the highest remote epoch
+ * persisted before the restart. Only frames from a NEWER epoch are accepted afterwards, so frames
+ * recorded before the restart cannot be replayed (the operator switches the remote off and on). */
+void sa_restore_remote_epoch(sa_t* s, uint32_t saved_epoch);
+/* Epoch to persist now (0 = nothing). Returns non-zero only while the state machine is not ARMED,
+ * because a flash page erase stalls the CPU. Call sa_remote_epoch_saved() after writing it. */
+uint16_t sa_remote_epoch_to_save(const sa_t* s);
+void sa_remote_epoch_saved(sa_t* s);
 void sa_on_uart_byte(sa_t* s, uint8_t b, uint32_t now_ms);
 /* LoRa packet = one protocol frame without the trailing delimiter. */
 bool sa_on_lora_packet(sa_t* s, const uint8_t* pkt, size_t n, uint32_t now_ms);
