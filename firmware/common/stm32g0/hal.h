@@ -21,8 +21,15 @@ bool hal_i2c_read(uint8_t addr, uint8_t reg, uint8_t* d, size_t n);
 bool hal_i2c_write(uint8_t addr, uint8_t reg, uint8_t v);
 /* ADC */
 uint16_t hal_adc_mv(void);           /* ADC_IN0 in mV at the pin */
-/* Monotonic boot counter persisted in flash (remote replay protection across power cycles) */
-uint32_t hal_epoch_next(void);
+/* Monotonic value log in the last flash page. The remote uses it as its boot epoch counter; the
+ * supervisor uses it for the highest remote epoch it has accepted. Both are replay protection
+ * across power cycles. hal_log_append programs one double word (about 85 us, flash reads stall
+ * meanwhile, so the supervisor calls it only while disarmed). It never erases: hal_log_prepare,
+ * called before hal_init starts the watchdog, compacts a nearly full page at boot. */
+void hal_log_prepare(void);
+uint32_t hal_log_read(void);           /* newest valid entry, 0 if the log is empty */
+bool hal_log_append(uint32_t v);       /* false if the page is full (cannot happen after prepare) */
+uint32_t hal_epoch_next(void);         /* hal_log_append(hal_log_read() + 1), returns the new value */
 /* Image integrity */
 bool hal_flash_crc_ok(void);
 #endif

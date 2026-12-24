@@ -301,7 +301,7 @@ static void flash_unlock(void) {
   }
 }
 
-uint32_t hal_epoch_next(void) {
+static unsigned log_scan(uint32_t* last_out) {
   const volatile uint32_t* log = (const volatile uint32_t*)EPOCH_ADDR;
   uint32_t last = 0;
   unsigned free_slot = 256;
@@ -313,23 +313,58 @@ uint32_t hal_epoch_next(void) {
     }
     if ((a ^ b) == 0xFFFFFFFFu && a > last) last = a;
   }
-  const uint32_t next = last + 1;
+  *last_out = last;
+  return free_slot;
+}
+
+uint32_t hal_log_read(void) {
+  uint32_t last;
+  (void)log_scan(&last);
+  return last;
+}
+
+static void log_program(unsigned slot, uint32_t v) {
+  REG(FLASH_CR) = 1u; /* PG */
+  volatile uint32_t* dst = (volatile uint32_t*)(EPOCH_ADDR + 8u * slot);
+  dst[0] = v;
+  dst[1] = ~v;
+  flash_wait();
+  REG(FLASH_CR) = 0;
+}
+
+/* Called first thing in main, BEFORE hal_init starts the 20 ms watchdog: a page erase takes 22 to
+ * 40 ms and would be cut short by it. If the page is (nearly) full, erase it and carry the newest
+ * value over, so runtime appends never need an erase. */
+void hal_log_prepare(void) {
+  uint32_t last;
+  const unsigned free_slot = log_scan(&last);
+  if (free_slot < 192) return;
+  flash_unlock();
+  flash_wait();
+  REG(FLASH_SR) = 0xFFFFu;
+  REG(FLASH_CR) = (1u << 1) | (EPOCH_PAGE << 3);
+  REG(FLASH_CR) |= 1u << 16; /* STRT */
+  flash_wait();
+  REG(FLASH_CR) = 0;
+  if (last) log_program(0, last);
+  REG(FLASH_CR) |= 1u << 31; /* relock */
+}
+
+bool hal_log_append(uint32_t v) {
+  uint32_t last;
+  const unsigned free_slot = log_scan(&last);
+  if (v <= last) return true;     /* the log only moves forward */
+  if (free_slot == 256) return false;  /* full: never erase at runtime (see hal_log_prepare) */
   flash_unlock();
   flash_wait();
   REG(FLASH_SR) = 0xFFFFu; /* clear error flags */
-  if (free_slot == 256) {  /* page full: erase, then write at slot 0 */
-    REG(FLASH_CR) = (1u << 1) | (EPOCH_PAGE << 3);
-    REG(FLASH_CR) |= 1u << 16; /* STRT */
-    flash_wait();
-    REG(FLASH_CR) = 0;
-    free_slot = 0;
-  }
-  REG(FLASH_CR) = 1u; /* PG */
-  volatile uint32_t* dst = (volatile uint32_t*)(EPOCH_ADDR + 8u * free_slot);
-  dst[0] = next;
-  dst[1] = ~next;
-  flash_wait();
-  REG(FLASH_CR) = 0;
+  log_program(free_slot, v);
   REG(FLASH_CR) |= 1u << 31; /* relock */
+  return true;
+}
+
+uint32_t hal_epoch_next(void) {
+  const uint32_t next = hal_log_read() + 1;
+  hal_log_append(next);
   return next;
 }

@@ -31,6 +31,25 @@ void sa_init(sa_t* s, const uint8_t key[16], uint32_t remote_id) {
   s->tilt_mdeg = 0;
 }
 
+void sa_restore_remote_epoch(sa_t* s, uint32_t saved_epoch) {
+  if (saved_epoch >= 0xFFFFu) {          /* epoch space used up: nothing is accepted until re-pairing */
+    s->remote_counter = 0xFFFFFFFFu;
+    s->remote_epoch_saved = 0xFFFFu;
+    return;
+  }
+  s->remote_epoch_saved = (uint16_t)saved_epoch;
+  s->remote_counter = (saved_epoch << 16) | 0xFFFFu;  /* next acceptable counter: epoch saved + 1 */
+}
+
+uint16_t sa_remote_epoch_to_save(const sa_t* s) {
+  return s->fs.state == FS_ARMED ? 0 : s->remote_epoch_pending;
+}
+
+void sa_remote_epoch_saved(sa_t* s) {
+  if (s->remote_epoch_pending > s->remote_epoch_saved) s->remote_epoch_saved = s->remote_epoch_pending;
+  s->remote_epoch_pending = 0;
+}
+
 void sa_on_uart_byte(sa_t* s, uint8_t b, uint32_t now_ms) {
   uint8_t payload[FP_MAX_PAYLOAD + 2];
   size_t n = 0;
@@ -57,6 +76,7 @@ bool sa_on_lora_packet(sa_t* s, const uint8_t* pkt, size_t n, uint32_t now_ms) {
   if (!fp_parse_remote(payload, pn, s->key, &ctr, &m)) goto reject;
   if (m.remote_id != s->remote_id) goto reject;
   s->remote_counter = ctr;
+  if ((uint16_t)(ctr >> 16) > s->remote_epoch_saved) s->remote_epoch_pending = (uint16_t)(ctr >> 16);
   s->remote = m;
   s->remote_last_ms = now_ms;
   s->remote_seen = true;

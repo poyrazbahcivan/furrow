@@ -17,6 +17,7 @@ static const sx_bus_t g_lora = {0, lora_select, lora_xfer, lora_busy, lora_delay
 static ra_t g_ra;
 
 int main(void) {
+  hal_log_prepare(); /* before the watchdog starts: may erase the log page */
   hal_init();
   if (!hal_flash_crc_ok()) {
     /* Corrupted image: never transmit. Silence is a stop at the machine. */

@@ -47,8 +47,10 @@ static void apply(const fs_outputs_t* o) {
 }
 
 int main(void) {
+  hal_log_prepare(); /* before the watchdog starts: may erase the log page */
   hal_init();
   sa_init(&g_sa, furrow_pairing_key, furrow_pairing_remote_id);
+  sa_restore_remote_epoch(&g_sa, hal_log_read());
   if (!hal_flash_crc_ok()) g_sa.fs.causes |= FS_F_SELFTEST; /* corrupted image: latch FAULT */
   sx_config_t rc;
   sx_default_config(&rc);
@@ -91,6 +93,10 @@ int main(void) {
     p.tilt_valid = tilt_valid;
     apply(sa_step(&g_sa, &p, now));
     hal_pin_write(P_LED, (now / (g_sa.out.state == FS_ARMED ? 100 : 500)) & 1u);
+
+    /* Persist a newer remote epoch (replay protection across restarts); outputs are off here. */
+    const uint16_t ep = sa_remote_epoch_to_save(&g_sa);
+    if (ep && hal_log_append(ep)) sa_remote_epoch_saved(&g_sa);
 
     if (now - last_status >= 20) { /* 50 Hz status to the ESP32 */
       last_status = now;
