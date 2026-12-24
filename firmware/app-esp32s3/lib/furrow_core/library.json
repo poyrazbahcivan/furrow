@@ -1,0 +1,9 @@
+{
+  "name": "furrow_core",
+  "version": "0.1.0",
+  "description": "Furrow core (estimator, tracking, autopilot, geometry, parsers). Same sources as the host tests and simulator; the coverage planner (Clipper2) runs in the ops app, not on the mower.",
+  "build": {
+    "srcFilter": ["+<*>", "-<coverage.cpp>"],
+    "flags": ["-DFURROW_REAL_FLOAT", "-std=gnu++17"]
+  }
+}

@@ -1,6 +1,6 @@
 /* STM32G071KB: 128 KiB flash, 36 KiB SRAM */
 MEMORY {
-  FLASH (rx) : ORIGIN = 0x08000000, LENGTH = 128K
+  FLASH (rx) : ORIGIN = 0x08000000, LENGTH = 126K  /* last 2 KiB page: boot-epoch log */
   RAM (rwx)  : ORIGIN = 0x20000000, LENGTH = 36K
 }
 ENTRY(Reset_Handler)

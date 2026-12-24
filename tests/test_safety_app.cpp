@@ -7,6 +7,7 @@
 
 #include "check.hpp"
 extern "C" {
+#include "remote_app.h"
 #include "safety_app.h"
 #include "sx1262.h"
 #include "tilt.h"
@@ -323,6 +324,57 @@ TEST(sx1262_command_stream) {
   }
   CHECK(m.tx[0][0] == 0x80);
   CHECK(iType < iFreq);
+}
+
+TEST(remote_firmware_end_to_end) {
+  // Frames built by the remote's own logic are accepted by the safety MCU's logic, across a remote
+  // power cycle (new epoch), and an old-epoch replay is rejected.
+  Rig r;
+  r.remoteAlive = false;
+  r.run(10);
+  ra_t rem;
+  ra_init(&rem, kKey, kRemoteId, 41);
+  ra_pins_t p{};
+  p.estop_nc_low = true;  // released: NC closed, NO open
+  for (int i = 0; i < 20; ++i) ra_tick(&rem, &p);
+  CHECK(!rem.estop);
+  uint8_t f[FP_MAX_FRAME];
+  std::vector<std::vector<uint8_t>> captured;
+  for (int k = 0; k < 5; ++k) {
+    const size_t n = ra_frame(&rem, 3900, f);
+    CHECK(n > 0);
+    captured.emplace_back(f, f + n);
+    CHECK(sa_on_lora_packet(&r.sa, f, n - 1, r.now));  // radio delivers the frame without delimiter
+  }
+  CHECK(r.sa.remote.battery_pct > 60 && r.sa.remote.battery_pct < 80);
+  // Remote reboots: epoch 42, index restarts at 0, counter still increases.
+  ra_init(&rem, kKey, kRemoteId, 42);
+  for (int i = 0; i < 20; ++i) ra_tick(&rem, &p);
+  size_t n = ra_frame(&rem, 3900, f);
+  CHECK(sa_on_lora_packet(&r.sa, f, n, r.now));
+  for (auto& c : captured) CHECK(!sa_on_lora_packet(&r.sa, c.data(), c.size(), r.now));
+  // E-stop channels: pressed, broken NC wire, welded NO contact -> all assert e-stop immediately.
+  ra_pins_t q = p;
+  q.estop_nc_low = false;
+  q.estop_no_low = true;  // pressed
+  CHECK(ra_tick(&rem, &q));
+  CHECK(rem.estop);
+  q.estop_no_low = false;  // NC open but NO also open: broken wire
+  ra_tick(&rem, &q);
+  CHECK(rem.estop);
+  q.estop_nc_low = true;
+  q.estop_no_low = true;  // both closed: welded / shorted contact
+  ra_tick(&rem, &q);
+  CHECK(rem.estop);
+  ra_tick(&rem, &p);
+  CHECK(!rem.estop);
+  // Epoch index exhaustion asks for a new epoch instead of wrapping.
+  rem.index = 0x10000u;
+  CHECK(ra_frame(&rem, 3900, f) == 0);
+  CHECK(rem.need_epoch);
+  ra_set_epoch(&rem, 43);
+  CHECK(ra_frame(&rem, 3900, f) > 0);
+  CHECK(ra_battery_pct(3200) == 0 && ra_battery_pct(4250) == 100 && ra_battery_pct(3750) == 40);
 }
 
 RUN_TESTS()

@@ -21,6 +21,8 @@ bool hal_i2c_read(uint8_t addr, uint8_t reg, uint8_t* d, size_t n);
 bool hal_i2c_write(uint8_t addr, uint8_t reg, uint8_t v);
 /* ADC */
 uint16_t hal_adc_mv(void);           /* ADC_IN0 in mV at the pin */
+/* Monotonic boot counter persisted in flash (remote replay protection across power cycles) */
+uint32_t hal_epoch_next(void);
 /* Image integrity */
 bool hal_flash_crc_ok(void);
 #endif

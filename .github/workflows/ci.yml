@@ -1,0 +1,42 @@
+name: ci
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  host:
+    name: core + safety + sim (host)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install cmake ninja
+      - run: cmake -S . -B build -G Ninja -DFURROW_WERROR=ON
+      - run: cmake --build build
+      - run: ctest --test-dir build --output-on-failure
+      - name: simulator smoke (backyard, both trackers)
+        run: |
+          ./build/sim/furrow-sim sim/scenarios/backyard.json > pp.json
+          ./build/sim/furrow-sim sim/scenarios/backyard.json --stanley > st.json
+          python3 -c "import json; d=json.load(open('pp.json')); assert d['completed'] and d['events']['collisionSamples']==0, d"
+      - name: Monte Carlo (50 runs)
+        run: ./build/sim/furrow-montecarlo sim/scenarios/backyard.json 50 --threads 4 > mc.json
+      - uses: actions/upload-artifact@v4
+        with: { name: sim-results, path: "*.json" }
+  firmware-stm32:
+    name: safety MCU + remote (STM32G071, zig cc)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m venv .venv && .venv/bin/pip install ziglang
+      - run: make -C firmware/safety-stm32g0
+      - run: make -C firmware/remote
+      - uses: actions/upload-artifact@v4
+        with: { name: stm32-images, path: "firmware/*/build/*.bin" }
+  firmware-esp32:
+    name: application MCU (ESP32-S3, PlatformIO)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with: { path: ~/.platformio, key: pio-${{ hashFiles('firmware/app-esp32s3/platformio.ini') }} }
+      - run: pip install platformio
+      - run: pio run -d firmware/app-esp32s3
