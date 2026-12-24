@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Furrow research poster</title>
+<link rel="stylesheet" href="print.css">
+<style>
+@page { size: 36in 48in; margin: 0; }
+.poster { width: 36in; height: 48in; padding: 1.4in 1.5in 1.1in; display: flex; flex-direction: column; gap: 0.7in; overflow: hidden; font-size: 40pt; line-height: 1.45; }
+header { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 1in; border-bottom: 6px solid var(--ink); padding-bottom: 0.45in; }
+header .mark { font-size: 44pt; margin-bottom: 0.3in; }
+h1 { font-size: 104pt; line-height: 1.04; max-width: 24in; }
+.byline { font-size: 30pt; color: var(--muted); text-align: right; line-height: 1.5; }
+.byline b { color: var(--ink); font-weight: 600; }
+.status { font-size: 32pt; border: 3px solid var(--line-strong); border-radius: 14px; padding: 0.25in 0.4in; color: var(--ink); }
+.grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.9in; flex: 1; min-height: 0; }
+.col { display: flex; flex-direction: column; justify-content: space-between; gap: 0.55in; min-height: 0; }
+h2 { font-size: 56pt; line-height: 1.15; padding-bottom: 0.12in; border-bottom: 3px solid var(--line-strong); margin-bottom: 0.2in; }
+p + p { margin-top: 0.2in; }
+ul { margin: 0; padding-left: 1.1em; } li + li { margin-top: 0.12in; }
+.fig { border: 2px solid var(--line); border-radius: 12px; overflow: hidden; background: #fff; }
+.cap { font-size: 29pt; color: var(--muted); margin-top: 0.12in; line-height: 1.35; }
+table { font-size: 32pt; }
+thead th, td:first-child { white-space: nowrap; }
+th, td { padding: 0.1in 0.25in 0.1in 0; border-bottom-width: 2px; }
+td.n { white-space: nowrap; }
+.lead { font-size: 46pt; line-height: 1.3; font-weight: 500; margin-bottom: 0.25in; }
+.big { display: grid; grid-template-columns: 1fr 1fr; gap: 0.35in 0.5in; }
+.big div { border-top: 4px solid var(--ink); padding-top: 0.12in; }
+.big .v { font-family: var(--mono); font-size: 58pt; font-weight: 500; line-height: 1.1; }
+.big .k { font-size: 24pt; color: var(--muted); }
+svg.arch { width: 100%; height: auto; }
+svg.arch text { font-family: var(--font); font-size: 15px; fill: var(--ink); }
+svg.arch .sub { fill: var(--muted); font-size: 12.5px; }
+svg.arch rect { fill: #fff; stroke: var(--line-strong); stroke-width: 1.2; }
+svg.arch rect.safe { stroke: var(--ink); stroke-width: 2.4; }
+svg.arch path { stroke: var(--muted); fill: none; stroke-width: 1.3; }
+svg.arch path.hard { stroke: var(--accent); stroke-width: 2.4; }
+footer { display: flex; justify-content: space-between; font-size: 22pt; color: var(--muted); border-top: 2px solid var(--line); padding-top: 0.2in; }
+</style>
+</head>
+<body>
+<section class="poster">
+  <header>
+    <div>
+      <p class="mark"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="6" width="26" height="4.5" rx="2.25" fill="currentColor"/><rect x="3" y="13.75" width="18.5" height="4.5" rx="2.25" fill="currentColor"/><rect x="3" y="21.5" width="9.5" height="4.5" rx="2.25" style="fill: var(--accent)"/></svg>Furrow</p>
+      <h1>A riding mower that mows by itself, with safety its navigation computer cannot override</h1>
+    </div>
+    <p class="byline"><b>Poyraz Bahcivan</b><br>Electrical and Computer Engineering<br>Carnegie Mellon University</p>
+  </header>
+  <p class="status"><b>Status.</b> Results are from simulation and model checking. Field validation on a John Deere D170 is the next step; every unmeasured vehicle value is marked as a design target in the repository.</p>
+  <div class="grid">
+    <div class="col">
+      <section>
+        <h2>Problem</h2>
+        <p>Lawn tractors cut a 42 in swath at walking pace, and millions already exist. Robot mowers replace them with smaller, slower machines. A retrofit has to steer a column, work a hydrostatic pedal and stop a heavy machine with spinning blades reliably.</p>
+      </section>
+      <section>
+        <h2>Approach</h2>
+        <ul>
+          <li><b>Two processors.</b> An ESP32-S3 plans and drives; an STM32G071 supervisor owns every stop and can cut drive power.</li>
+          <li><b>Forward only.</b> The actuator presses only the toe side of the rocker pedal; a mechanical stop at neutral makes reverse impossible for the kit.</li>
+          <li><b>One core, three targets.</b> The same C++17 planner, EKF and pure pursuit run on the ESP32, in tests and in the browser (WebAssembly).</li>
+          <li><b>Circuits as code.</b> Three boards in SKiDL with electrical rules checks in CI.</li>
+        </ul>
+      </section>
+      <section>
+        <h2>Architecture</h2>
+        <svg class="arch" viewBox="0 0 520 330" role="img" aria-label="Architecture">
+          <rect x="4" y="8" width="150" height="54" rx="8"/><text x="16" y="30">RTK GNSS</text><text class="sub" x="16" y="49">UM982, dual antenna</text>
+          <rect x="4" y="80" width="150" height="54" rx="8"/><text x="16" y="102">IMU, odometry</text><text class="sub" x="16" y="121">BMI088, wheel speed</text>
+          <rect x="4" y="152" width="150" height="54" rx="8"/><text x="16" y="174">60 GHz radar</text><text class="sub" x="16" y="193">IWR6843</text>
+          <rect x="4" y="224" width="150" height="54" rx="8"/><text x="16" y="246">Base station</text><text class="sub" x="16" y="265">signed RTCM, ESP-NOW</text>
+          <rect x="196" y="80" width="150" height="126" rx="8"/><text x="208" y="104">Navigation</text><text class="sub" x="208" y="124">ESP32-S3</text><text class="sub" x="208" y="144">plan, EKF, track</text><text class="sub" x="208" y="164">requests motion</text><text class="sub" x="208" y="184">never arms</text>
+          <rect class="safe" x="196" y="236" width="150" height="86" rx="8"/><text x="208" y="260">Supervisor</text><text class="sub" x="208" y="280">STM32G071, 1 kHz</text><text class="sub" x="208" y="300">every stop</text>
+          <rect x="390" y="80" width="126" height="54" rx="8"/><text x="402" y="102">Steering</text><text class="sub" x="402" y="121">column motor</text>
+          <rect x="390" y="152" width="126" height="54" rx="8"/><text x="402" y="174">Pedal</text><text class="sub" x="402" y="193">forward only</text>
+          <rect x="390" y="236" width="126" height="54" rx="8"/><text x="402" y="258">Drive rail</text><text class="sub" x="402" y="277">2 series switches</text>
+          <path d="M154 35 H176 V120 H196"/><path d="M154 107 H196"/><path d="M154 179 H176 V160 H196"/><path d="M154 251 H176 V190 H196"/>
+          <path d="M346 107 H390"/><path d="M346 179 H390"/><path d="M271 206 V236"/>
+          <path class="hard" d="M346 263 H390"/>
+        </svg>
+        <p class="cap">The supervisor powers the actuators through two series switches; the e-stop opens the second in hardware.</p>
+      </section>
+    </div>
+    <div class="col">
+      <section>
+        <h2>Results (simulation)</h2>
+        <p class="lead">In all 200 runs the shipped tracker finished the yard: <span class="num">97.46%</span> of the lawn cut, <span class="num">6.6</span> cm RMS from the planned path, no collisions.</p>
+        <p class="cap">849 m² yard with a tree canopy that degrades GNSS and a no-go bed; 200 seeded runs per tracker, each with its own noise, slip and tyre error.</p>
+      </section>
+      <section>
+        <figure class="fig"><img src="../validation/xte.png" alt="Path tracking error, pure pursuit against Stanley"></figure>
+        <p class="cap">Path tracking: pure pursuit 6.6 cm RMS against 19.5 cm for the Stanley baseline on the same seeds.</p>
+      </section>
+      <section>
+        <table>
+          <thead><tr><th>Measure</th><th>Pure pursuit</th><th>Stanley</th></tr></thead>
+          <tr><td>Lawn cut</td><td class="n">97.46%</td><td class="n">95.98%</td></tr>
+          <tr><td>Position error RMS</td><td class="n">3.5 cm</td><td class="n">3.3 cm</td></tr>
+          <tr><td>Filter NEES (ideal 2)</td><td class="n">2.06</td><td class="n">2.53</td></tr>
+          <tr><td>Mowing time</td><td class="n">19.2 min</td><td class="n">24.4 min</td></tr>
+        </table>
+      </section>
+      <section>
+        <figure class="fig"><img src="../img/window-final-light.png" alt="Ops console after a simulated mow"></figure>
+        <p class="cap">The browser simulator runs the firmware's own C++ core compiled to WebAssembly.</p>
+      </section>
+    </div>
+    <div class="col">
+      <section>
+        <h2>Safety, verified</h2>
+        <p>The supervisor's C state machine is explored exhaustively against 13 requirements: <span class="num">39,134</span> states and <span class="num">31</span> million transitions, no violations, with and without hold-to-run.</p>
+      </section>
+      <section>
+        <figure class="fig"><img src="../validation/stops.png" alt="Stop distance by trigger"></figure>
+        <p class="cap">Stop distance from 1.5 m/s, 100 runs per trigger. Mean: e-stop 0.56 m, link loss 0.85 m, navigation hang 0.67 m.</p>
+      </section>
+      <section>
+        <h2>What did not work</h2>
+        <ul>
+          <li><b>Overconfident under trees.</b> With RTK in float under the canopy the filter's NEES reaches 4.75 against an ideal of 2: it trusts itself too much there.</li>
+          <li><b>Double cutting.</b> 37.5% of the cut area is cut twice, mostly where headland turns overlap the passes.</li>
+          <li><b>PL d not claimed.</b> Common-cause score is 55 of the 65 points ISO 13849 needs.</li>
+        </ul>
+      </section>
+      <section>
+        <h2>Next</h2>
+        <ul>
+          <li>Measure the D170: column torque, pedal force, hydrostatic lag.</li>
+          <li>Hardware-in-the-loop bench on the real supervisor.</li>
+          <li>Field season: stop distances, coverage and tracking on grass.</li>
+        </ul>
+      </section>
+    </div>
+  </div>
+  <footer><span>github.com/poyrazbahcivan/furrow</span><span>Open source: Apache-2.0 code, CERN-OHL-S-2.0 hardware</span></footer>
+</section>
+</body>
+</html>

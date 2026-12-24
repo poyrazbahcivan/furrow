@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Configure a kit · Furrow</title>
+<meta name="description" content="Choose a Furrow kit, base station and install for your mower. Proposed prices; kits follow field testing.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f3f4f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a0c0f" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="kit.css">
+<script>
+  try { const t = localStorage.getItem("furrow-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch {}
+</script>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap bar-in">
+    <a class="brand" href="../"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="6" width="26" height="4.5" rx="2.25" fill="currentColor"/><rect x="3" y="13.75" width="18.5" height="4.5" rx="2.25" fill="currentColor"/><rect x="3" y="21.5" width="9.5" height="4.5" rx="2.25" style="fill: var(--accent)"/></svg><span>Furrow</span></a>
+    <nav aria-label="Sections">
+      <a href="../#how">System</a>
+      <a href="../#stops">Safety</a>
+      <a href="../#proof">Results</a>
+      <a href="./" aria-current="page">Kit</a>
+      <a class="keep" href="../ops/">Ops console</a>
+      <a class="gh" href="https://github.com/poyrazbahcivan/furrow">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap kit">
+  <div class="kit-head">
+    <h1>Configure a kit</h1>
+    <p class="lede">Nothing is for sale yet. Kits follow field testing on the first machine, and these prices are proposals.</p>
+  </div>
+
+  <form class="kit-grid" id="kit-form" aria-label="Kit configuration">
+    <div class="choices">
+      <fieldset>
+        <legend>Your mower</legend>
+        <label class="select">Model
+          <select id="mower">
+            <option value="d170">John Deere D170, 42 in deck (supported)</option>
+            <option value="other">Another hydrostatic lawn tractor</option>
+          </select>
+        </label>
+        <p class="hint" id="mower-hint" hidden>Other models need a vehicle profile and a bracket check first. The <a href="https://github.com/poyrazbahcivan/furrow/blob/main/docs/compatibility.md">compatibility guide</a> lists what to measure.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Kit</legend>
+        <label class="option"><input type="radio" name="kit" value="full" checked>
+          <span class="o-name">Full kit</span><span class="o-price num">$1,999</span>
+          <span class="o-desc">Electronics plus steering motor and gear set, pedal actuator with latch and neutral stop, brackets, harness.</span></label>
+        <label class="option"><input type="radio" name="kit" value="electronics">
+          <span class="o-name">Electronics kit</span><span class="o-price num">$899</span>
+          <span class="o-desc">Main board, remote, RTK module and antennas, radar, bumper switch. Bring your own motor and actuator.</span></label>
+        <label class="option"><input type="radio" name="kit" value="none">
+          <span class="o-name">No kit</span><span class="o-price num">$0</span>
+          <span class="o-desc">Base station only, for another robot or for surveying.</span></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Add</legend>
+        <label class="option check"><input type="checkbox" id="base" checked>
+          <span class="o-name">RTK base station</span><span class="o-price num" id="base-price">$400</span>
+          <span class="o-desc">Your own correction source over signed ESP-NOW. Needed unless a correction service covers your yard. <span id="base-bundle">Bundle price with the full kit.</span></span></label>
+        <label class="option check"><input type="checkbox" id="install">
+          <span class="o-name">Installation, Pittsburgh area</span><span class="o-price num">$299</span>
+          <span class="o-desc">About 4 hours on site: fit, calibrate, map your yard, train you on the remote and stops.</span></label>
+      </fieldset>
+    </div>
+
+    <aside class="summary" aria-labelledby="sum-h">
+      <h2 id="sum-h">Summary</h2>
+      <ul class="lines" id="lines"></ul>
+      <p class="total"><span>Total</span><span class="num" id="total">$0</span></p>
+      <p class="warn" id="warn" role="status" hidden></p>
+      <p class="fine">Proposed prices in USD, before tax and shipping. Attended use only: keep the remote with you and the mower in sight.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="https://github.com/poyrazbahcivan/furrow/releases">Follow releases on GitHub</a>
+        <button class="btn" type="button" id="copy">Copy this configuration</button>
+      </div>
+      <p class="fine" id="copied" role="status"></p>
+    </aside>
+  </form>
+
+  <footer>
+    <p>Furrow is an independent open project by Poyraz Bahcivan. Not affiliated with or endorsed by Deere &amp; Company. Designed toward ISO 13849 category 3, not certified.</p>
+    <button class="theme-toggle" id="theme" type="button">Theme: system</button>
+  </footer>
+</main>
+<script type="module" src="kit.mjs"></script>
+</body>
+</html>

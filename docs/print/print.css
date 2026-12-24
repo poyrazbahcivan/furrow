@@ -1,0 +1,19 @@
+/* Shared print styles for the datasheet, poster and deck. Light theme on paper, site tokens. */
+@import url("../../site/tokens.css");
+:root { color-scheme: light; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #fff; color: var(--ink); font-family: var(--font); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+h1, h2, h3, p { margin: 0; }
+h1 { font-weight: 600; letter-spacing: -0.01em; }
+h2 { font-weight: 600; }
+.num, td.n, .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; vertical-align: top; padding: 0.28em 0.5em 0.28em 0; border-bottom: var(--hair) solid var(--line); }
+th { font-weight: 500; color: var(--muted); }
+thead th { color: var(--ink); font-weight: 600; border-bottom-color: var(--line-strong); }
+.mark { display: inline-flex; align-items: center; gap: 0.45em; font-weight: 600; }
+.mark svg { width: 1.3em; height: 1.3em; color: var(--ink); }
+.status { color: var(--muted); }
+.accent { color: var(--accent); }
+figure { margin: 0; }
+img { display: block; max-width: 100%; }

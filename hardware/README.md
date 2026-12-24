@@ -119,7 +119,7 @@ SF7, 500 kHz, 28-byte frame: 16.7 ms time on air. At 10 frames per second with t
   on a small certified module carrier, which keeps the main board out of intentional-radiator
   certification and lets one board ship in 868 MHz and 915 MHz regions.
 * **GNSS (UM982) and radar (IWR6843AOP)**: off-board modules on locking JST-GH connectors,
-  mounted where their antennas need to be (roof, front bumper).
+  mounted where their antennas need to be (rear mast, front bumper).
 * **IMU**: the BMI088 has an official symbol and footprint, was built for drones and other
   high-vibration robots, and has separate gyro and accelerometer dies. The firmware driver
   (`firmware/app-esp32s3/src/drivers.cpp`) targets it directly.
