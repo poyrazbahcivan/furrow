@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Furrow FK-1 retrofit kit datasheet</title>
+<link rel="stylesheet" href="print.css">
+<style>
+@page { size: Letter; margin: 0; }
+.page { width: 8.5in; height: 11in; padding: 0.55in 0.6in 0.5in; display: flex; flex-direction: column; gap: 0.2in; page-break-after: always; overflow: hidden; font-size: 9.5pt; line-height: 1.4; }
+.page:last-child { page-break-after: auto; }
+header { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1.5px solid var(--ink); padding-bottom: 0.08in; }
+header .mark { font-size: 13pt; }
+header .meta { font-size: 8.5pt; color: var(--muted); }
+h1 { font-size: 22pt; line-height: 1.1; }
+.lede { font-size: 11pt; max-width: 6.2in; color: var(--ink); }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0.3in; }
+h2 { font-size: 10.5pt; margin-bottom: 0.06in; padding-bottom: 0.03in; border-bottom: var(--hair) solid var(--line-strong); }
+tbody th, table > tr > th { width: 42%; }
+thead th { width: auto; }
+td.n { white-space: nowrap; }
+.note { font-size: 8pt; color: var(--muted); }
+.flag { border: var(--hair) solid var(--line-strong); border-radius: var(--radius-s); padding: 0.08in 0.12in; font-size: 8.5pt; }
+.flag b { color: var(--ink); }
+footer { margin-top: auto; display: flex; justify-content: space-between; font-size: 7.5pt; color: var(--muted); border-top: var(--hair) solid var(--line); padding-top: 0.06in; }
+svg.blk { width: 100%; height: auto; }
+svg.blk text { font-family: var(--font); font-size: 10px; fill: var(--ink); }
+svg.blk .sub { fill: var(--muted); font-size: 8.5px; }
+svg.blk rect { fill: #fff; stroke: var(--line-strong); }
+svg.blk rect.safe { stroke: var(--ink); stroke-width: 1.5; }
+svg.blk path { stroke: var(--muted); fill: none; }
+svg.blk path.hard { stroke: var(--accent); stroke-width: 1.5; }
+.map { border: var(--hair) solid var(--line); border-radius: var(--radius-s); overflow: hidden; }
+</style>
+</head>
+<body>
+<section class="page">
+  <header><span class="mark"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="6" width="26" height="4.5" rx="2.25" fill="currentColor"/><rect x="3" y="13.75" width="18.5" height="4.5" rx="2.25" fill="currentColor"/><rect x="3" y="21.5" width="9.5" height="4.5" rx="2.25" style="fill: var(--accent)"/></svg>Furrow</span><span class="meta">FK-1 retrofit kit · Datasheet rev 0.1 · 2026-12-24</span></header>
+  <div>
+    <h1>Autonomous mowing for the lawn tractor you already own</h1>
+  </div>
+  <p class="lede">FK-1 steers the column with a motor, presses only the forward side of the drive pedal, and follows a planned mowing pattern with dual-antenna RTK GNSS. An independent safety processor holds the e-stops, bumper, tilt and remote link, and can remove drive power in hardware.</p>
+  <div class="flag"><b>Status.</b> Design data. Performance figures are from simulation (200 seeded Monte Carlo runs) and model checking; field validation on the first machine has not started. Values marked target are design targets awaiting measurement.</div>
+  <figure>
+    <svg class="blk" viewBox="0 0 700 200" role="img" aria-label="Block diagram">
+      <rect x="10" y="20" width="120" height="44" rx="6"/><text x="20" y="38">RTK GNSS</text><text class="sub" x="20" y="53">UM982, 2 antennas, 1 m</text>
+      <rect x="10" y="78" width="120" height="44" rx="6"/><text x="20" y="96">IMU and radar</text><text class="sub" x="20" y="111">BMI088, IWR6843 60 GHz</text>
+      <rect x="10" y="136" width="120" height="44" rx="6"/><text x="20" y="154">Base station</text><text class="sub" x="20" y="169">FBS-1, signed RTCM</text>
+      <rect x="190" y="50" width="160" height="100" rx="6"/><text x="202" y="72">Navigation processor</text><text class="sub" x="202" y="88">ESP32-S3</text><text class="sub" x="202" y="104">Plan, EKF, pure pursuit</text><text class="sub" x="202" y="120">Wi-Fi to ops console</text><text class="sub" x="202" y="136">Requests motion only</text>
+      <rect class="safe" x="410" y="50" width="150" height="100" rx="6"/><text x="422" y="72">Safety supervisor</text><text class="sub" x="422" y="88">STM32G071, 1 kHz</text><text class="sub" x="422" y="104">E-stops, bumper, tilt</text><text class="sub" x="422" y="120">LoRa remote link</text><text class="sub" x="422" y="136">Model-checked</text>
+      <rect x="600" y="20" width="90" height="44" rx="6"/><text x="610" y="38">Steering</text><text class="sub" x="610" y="53">Column motor</text>
+      <rect x="600" y="78" width="90" height="44" rx="6"/><text x="610" y="96">Pedal</text><text class="sub" x="610" y="111">Forward only</text>
+      <rect x="600" y="136" width="90" height="44" rx="6"/><text x="610" y="154">Blades, seat</text><text class="sub" x="610" y="169">PTO relay</text>
+      <path d="M130 42 H160 V80 H190"/><path d="M130 100 H190"/><path d="M130 158 H160 V120 H190"/>
+      <path d="M350 100 H410"/><text class="sub" x="356" y="94">heartbeat</text>
+      <path class="hard" d="M560 100 H580 V42 H600"/><path class="hard" d="M560 100 H600"/><path class="hard" d="M580 100 V158 H600"/>
+      <text class="sub" x="690" y="196" text-anchor="end">Drive rail: two switches in series, e-stop gated in hardware</text>
+    </svg>
+  </figure>
+  <div class="cols">
+    <div>
+      <h2>Navigation</h2>
+      <table>
+        <tr><th>Positioning</th><td>Dual-antenna RTK GNSS, 1.0 m baseline, fused with IMU and wheel odometry (EKF)</td></tr>
+        <tr><th>Corrections</th><td>Own base station over signed ESP-NOW (SipHash-2-4, replay rejected)</td></tr>
+        <tr><th>Planning</th><td>Parallel passes with headlands, no-go zones, forward turns at 1.2 m radius (target)</td></tr>
+        <tr><th>Tracking</th><td>Pure pursuit, speed capped at <span class="num">1.5</span> m/s (target)</td></tr>
+        <tr><th>Obstacles</th><td>60 GHz radar ahead; contact bumper as the safety backstop</td></tr>
+      </table>
+    </div>
+    <div>
+      <h2>Simulated performance</h2>
+      <table>
+        <tr><th>Lawn cut</th><td class="n">97.46%</td></tr>
+        <tr><th>Path tracking RMS</th><td class="n">6.6 cm</td></tr>
+        <tr><th>Position error RMS</th><td class="n">3.5 cm</td></tr>
+        <tr><th>Filter NEES (ideal 2)</th><td class="n">2.06</td></tr>
+        <tr><th>Runs completed</th><td class="n">200 / 200</td></tr>
+        <tr><th>Collisions</th><td class="n">0</td></tr>
+      </table>
+      <p class="note">849 m² yard with tree canopy and a no-go bed; each run draws its own sensor noise, slip and tyre error.</p>
+    </div>
+  </div>
+  <footer><span>Furrow FK-1 datasheet rev 0.1</span><span>github.com/poyrazbahcivan/furrow</span><span>1 / 2</span></footer>
+</section>
+
+<section class="page">
+  <header><span class="mark"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="6" width="26" height="4.5" rx="2.25" fill="currentColor"/><rect x="3" y="13.75" width="18.5" height="4.5" rx="2.25" fill="currentColor"/><rect x="3" y="21.5" width="9.5" height="4.5" rx="2.25" style="fill: var(--accent)"/></svg>Furrow</span><span class="meta">FK-1 retrofit kit · Datasheet rev 0.1</span></header>
+  <div class="cols">
+    <div>
+      <h2>Safety functions</h2>
+      <table>
+        <tr><th>Local e-stop</th><td>Two diverse channels; removes all outputs in the same 1 ms cycle; opens drive switch B in hardware</td></tr>
+        <tr><th>Remote e-stop</th><td>Authenticated LoRa frame; same cycle</td></tr>
+        <tr><th>Remote link loss</th><td>Stop after <span class="num">300</span> ms without an authenticated frame</td></tr>
+        <tr><th>Navigation hang</th><td>Stop after <span class="num">100</span> ms without a fresh heartbeat</td></tr>
+        <tr><th>Bumper, tilt</th><td>Bumper contact; tilt over 20° or sensor silent 100 ms</td></tr>
+        <tr><th>Undervoltage</th><td>Below 10.5 V for 100 ms</td></tr>
+        <tr><th>Welded switch</th><td>Tested before every arm; latches fault</td></tr>
+        <tr><th>Arming</th><td>Reset button or authenticated remote only; never from Wi-Fi</td></tr>
+        <tr><th>Reverse</th><td>Mechanically impossible for the kit: neutral stop on the pedal bracket</td></tr>
+      </table>
+      <p class="note">Model checked: 39,134 states, 31 million transitions, 13 requirements, 0 violations. Designed toward ISO 13849 category 3, PL d; not certified, PL d not claimed.</p>
+    </div>
+    <div>
+      <h2>Stop distance from 1.5 m/s (simulated)</h2>
+      <table>
+        <thead><tr><th>Trigger</th><th>Mean</th><th>95th percentile</th></tr></thead>
+        <tr><td>E-stop</td><td class="n">0.56 m</td><td class="n">0.86 m</td></tr>
+        <tr><td>Remote link lost</td><td class="n">0.85 m</td><td class="n">1.24 m</td></tr>
+        <tr><td>Navigation hang</td><td class="n">0.67 m</td><td class="n">1.00 m</td></tr>
+      </table>
+      <p class="note">100 runs per trigger; hydrostatic lag and pedal return modelled from design targets.</p>
+      <h2 style="margin-top:0.14in">Electrical</h2>
+      <table>
+        <tr><th>Supply</th><td>12 V lead-acid system; regulators start above 6.2 V</td></tr>
+        <tr><th>Protection</th><td>30 A fuse, ideal-diode reverse protection, 1500 W load-dump clamp</td></tr>
+        <tr><th>Motor drive</th><td>Four BTN8982 half-bridges, current sensed</td></tr>
+        <tr><th>Radio</th><td>LoRa 868 or 915 MHz (certified module); Wi-Fi 2.4 GHz access point</td></tr>
+        <tr><th>Remote battery</th><td>About 47 h on 1000 mAh (calculated)</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="cols">
+    <div>
+      <h2>In the box (full kit)</h2>
+      <table>
+        <tr><th>Electronics</th><td>FMB-1 main board in enclosure, FRM-1 remote, harness</td></tr>
+        <tr><th>Sensors</th><td>RTK module, 2 antennas and bar, IMU (on board), radar, bumper</td></tr>
+        <tr><th>Actuation</th><td>Column motor with 4:1 gear set, pedal actuator with latch and neutral stop</td></tr>
+        <tr><th>Software</th><td>Open firmware; ops console in the browser, installable</td></tr>
+      </table>
+    </div>
+    <div>
+      <h2>Ordering (proposed prices)</h2>
+      <table>
+        <thead><tr><th>Product</th><th>Price</th></tr></thead>
+        <tr><td>FK-1 full kit</td><td class="n">$1,999</td></tr>
+        <tr><td>FK-1 electronics kit</td><td class="n">$899</td></tr>
+        <tr><td>FBS-1 base station</td><td class="n">$449</td></tr>
+      </table>
+      <p class="note">Supported: John Deere D170 (42 in deck). Other models need a vehicle profile and bracket check. Attended operation only: keep the remote with you and the mower in sight.</p>
+    </div>
+  </div>
+  <footer><span>Furrow FK-1 datasheet rev 0.1</span><span>Not certified. Simulation results are labelled as such.</span><span>2 / 2</span></footer>
+</section>
+</body>
+</html>

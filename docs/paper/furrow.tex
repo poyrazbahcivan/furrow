@@ -1,0 +1,244 @@
+% Furrow: technical paper. Two-column article laid out to IEEE conference conventions
+% (IEEEtran.cls is not installed on the build machine). Build: make -C docs/paper
+\documentclass[10pt,twocolumn,letterpaper]{article}
+\usepackage[margin=0.75in,columnsep=0.25in]{geometry}
+\usepackage{mathptmx}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[font=footnotesize,labelsep=period]{caption}
+\usepackage{cite}
+\usepackage{microtype}
+\usepackage{balance}
+\usepackage[hidelinks]{hyperref}
+\usepackage{titlesec}
+\titleformat{\section}{\normalfont\scshape\centering}{\Roman{section}.}{0.5em}{}
+\titleformat{\subsection}{\normalfont\itshape}{\Alph{subsection}.}{0.5em}{}
+\titlespacing*{\section}{0pt}{1.2ex}{0.6ex}
+\titlespacing*{\subsection}{0pt}{0.9ex}{0.4ex}
+\graphicspath{{../validation/}}
+\renewcommand{\abstractname}{\normalfont\bfseries\itshape Abstract}
+
+\title{\LARGE Furrow: A Retrofit Kit for Supervised Autonomous Mowing\\with an Independent, Model-Checked Safety Supervisor}
+\author{Poyraz Bahcivan\\Department of Electrical and Computer Engineering\\Carnegie Mellon University, Pittsburgh, PA}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\bfseries
+Furrow is an open retrofit kit that makes an existing lawn tractor mow a planned pattern on its
+own while an operator supervises. A navigation processor plans boustrophedon coverage with
+headlands and no-go zones, fuses dual-antenna RTK GNSS, a gyroscope and wheel odometry in an
+extended Kalman filter, and tracks the path with pure pursuit. A separate safety processor owns
+both emergency stops, the bumper, tilt, a wireless heartbeat and the drive power rail, and the
+navigation processor can request motion but never arm the machine or override a stop. The
+supervisor's C state machine is verified by exhaustive state-space exploration: 39,134 reachable
+states and 31 million transitions against 13 safety requirements, with no violations. In 200
+seeded Monte Carlo runs of a vehicle model built from design targets for a John Deere D170, the
+system completed every run, cut 97.46\% of an 849~m$^2$ yard, and tracked the path with 6.6~cm
+RMS error, against 19.5~cm for a Stanley baseline. We also report where it falls short: the
+filter is overconfident under tree canopy (NEES 4.75 against an ideal of 2), 37.5\% of the cut
+area is cut twice, and the design does not yet reach the common-cause score ISO 13849 requires
+for PL~d. All results are from simulation; field validation is the next step.
+\end{abstract}
+
+\section{Introduction}
+Riding mowers already cut a wide swath at walking pace. Automating one that an owner already
+has, rather than replacing it with a small robotic mower, requires three things a robot mower
+does not: actuation of controls designed for a human (a steering column and a hydrostatic drive
+pedal), navigation accurate enough to keep straight stripes, and stopping a heavy machine with
+spinning blades reliably whatever the software is doing.
+
+Furrow's contribution is a complete, open design for that problem, with each claim tied to
+evidence in its repository: three circuit designs written as code with electrical rules checks,
+firmware for three processors, a C++17 navigation core that runs unchanged on the
+microcontroller, in host tests and in the browser through WebAssembly, an exhaustively checked
+safety supervisor, and a Monte Carlo validation suite. Section~\ref{sec:arch} describes the
+architecture, Sections~\ref{sec:est}--\ref{sec:safety} the estimator, planner, controller and
+supervisor, Section~\ref{sec:results} the results and Section~\ref{sec:limits} the limits.
+
+\section{System Architecture}\label{sec:arch}
+The kit splits authority between two processors on one board, each with its own regulator.
+An ESP32-S3 navigation processor runs estimation, planning and control and serves an operator
+console over Wi-Fi. An STM32G071 supervisor runs a 1~kHz state machine that owns every
+protective stop. Arming is possible only from the supervisor's reset button or an authenticated
+remote frame; nothing on Wi-Fi or USB can arm the machine.
+
+Actuator power flows through two high-side switches in series. The supervisor commands both;
+the second switch's input is the AND of its command and the e-stop's normally-closed channel
+through a single logic gate, so pressing the e-stop removes actuator power in hardware even if
+the supervisor has hung with both outputs stuck high. Feedback from the node between the
+switches and from the actuator rail lets the supervisor test for a welded switch before every
+arm.
+
+The drive pedal is a single rocker: toe forward, heel reverse, spring-centred. The kit's
+actuator presses only the toe side, and a mechanical stop on its bracket holds the pedal at
+neutral at full retraction, so no software or wiring fault can drive the machine in reverse.
+The planner therefore joins passes only with forward Dubins curves~\cite{dubins1957}.
+
+RTK corrections come from the kit's own base station, which frames RTCM~3~\cite{rtcm10403}
+messages and broadcasts them over ESP-NOW. Each packet carries a session identifier, a counter
+and a SipHash-2-4~\cite{siphash} tag; the receiver rejects forged and replayed packets before
+reassembling messages and checking their CRC-24Q. The remote uses the same authentication over
+LoRa.
+
+\section{Estimation}\label{sec:est}
+The extended Kalman filter~\cite{thrun2005} estimates
+$\mathbf{x} = [p_x, p_y, \psi, k_s, b_g, b_x, b_y]^\top$: rear-axle position and heading, the
+wheel-odometer scale factor, the gyroscope bias, and a first-order Gauss--Markov model of the
+time-correlated GNSS position error. It propagates on gyroscope rate and rear-wheel speed and
+updates on the antenna position (with its lever arm), dual-antenna heading over a 1.0~m
+baseline, and zero-velocity gyroscope pseudo-measurements. Delayed GNSS measurements are
+applied at their timestamp and the state is re-propagated from a buffer of inputs.
+
+Modelling the correlated GNSS error matters. With white measurement noise only, the filter's
+normalised estimation error squared (NEES)~\cite{barshalom2001} averaged about 145 in
+simulation, far from the ideal of 2 for a two-dimensional position; the coloured-noise states
+bring it to 2.06 over the validation suite.
+
+\section{Coverage Planning and Path Tracking}\label{sec:plan}
+The planner decomposes the lawn polygon, minus no-go zones and tree canopies, into parallel
+passes in the boustrophedon pattern~\cite{choset2000}, adds headland passes around the
+boundary, and joins passes with forward Dubins curves at a 1.2~m minimum radius. For the
+validation yard it produces 30 passes and 4 headland laps, 1185.5~m in total.
+
+Pure pursuit~\cite{coulter1992} steers toward a lookahead point at distance
+$L_d = \mathrm{clamp}(0.9 + 0.6\,|v|,\ 0.8,\ 3.0)$~m and slows the mower when it is off the path.
+A Stanley controller~\cite{hoffmann2007} with the same speed policy serves as the baseline. A
+geofence limits speed as the filter's 3$\sigma$ position margin to the keep-in boundary is
+consumed, so the reported uncertainty directly gates motion.
+
+\section{Safety Supervisor}\label{sec:safety}
+The supervisor's states are SAFE, ARMED, STOPPED and FAULT. Thirteen requirements cover the
+stop causes and their timing: either e-stop channel removes every output in the same 1~ms
+cycle; no authenticated remote frame for 300~ms, or no fresh heartbeat from the navigation
+processor for 100~ms, removes every output; bumper contact, tilt beyond 20$^\circ$ or a silent
+tilt sensor, and undervoltage do the same; STOPPED never returns to ARMED without two
+acknowledgements; an e-stop channel discrepancy or switch feedback that disagrees with the
+command latches FAULT until power is cycled.
+
+Rather than sampling scenarios, the test suite explores the state machine exhaustively: from the
+initial state it applies every combination of inputs at every step and checks every requirement
+in every reachable state. The search covers 39,134 states and 31 million transitions with no
+violations, both with and without the optional hold-to-run mode. A hardware-in-the-loop harness
+plays the navigation processor on the supervisor's serial link; run in-process it confirms that
+a lost heartbeat, a frozen sequence number and a stream of corrupted frames each stop the machine
+at the 100~ms timeout.
+
+The design follows ISO 13849-1 category 3~\cite{iso13849}. With the current measures the
+common-cause failure score is 55 of the 65 points that category requires, so performance level
+d is not claimed.
+
+\section{Results}\label{sec:results}
+The vehicle model is a kinematic bicycle with understeer, a first-order hydrostatic lag of
+0.45~s, a rate-limited steering motor with backlash, and a spring-return pedal. Its parameters
+are design targets for a D170, not yet measured. The 849~m$^2$ yard contains one tree whose
+canopy degrades GNSS to float, one no-go bed and scripted obstacles. Each of 200 seeds draws its
+own GNSS noise and correlated error, IMU biases, wheel slip and tyre radius error; both trackers
+run on the same seeds. Table~\ref{tab:results} gives means with 95\% confidence intervals.
+
+\begin{table}[t]
+\centering
+\caption{Monte Carlo results, 200 runs per tracker (simulation)}
+\label{tab:results}
+\footnotesize
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Measure & Pure pursuit & Stanley \\
+\midrule
+Runs completed & 200/200 & 198/200 \\
+Lawn cut (\%) & 97.46 $\pm$ 0.01 & 95.98 $\pm$ 0.61 \\
+Path tracking RMS (cm) & 6.6 $\pm$ 0.1 & 19.5 $\pm$ 0.3 \\
+Path tracking p95 (cm) & 14.0 $\pm$ 0.1 & 48.9 $\pm$ 0.7 \\
+Position error RMS (cm) & 3.5 $\pm$ 0.1 & 3.3 $\pm$ 0.1 \\
+Heading error RMS (mrad) & 6.2 $\pm$ 0.1 & 5.7 $\pm$ 0.1 \\
+Mean NEES (ideal 2) & 2.06 $\pm$ 0.05 & 2.53 $\pm$ 0.07 \\
+Mowing time (min) & 19.2 $\pm$ 0.0 & 24.4 $\pm$ 0.2 \\
+Double-cut fraction (\%) & 37.5 $\pm$ 0.0 & 32.8 $\pm$ 0.3 \\
+Max fence excursion (m) & 0.66 $\pm$ 0.00 & 0.77 $\pm$ 0.01 \\
+Collisions & 0 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{xte.png}
+\caption{Per-run RMS path tracking error. Pure pursuit (shipped) against the Stanley baseline
+on identical seeds.}
+\label{fig:xte}
+\end{figure}
+
+Pure pursuit tracks the path three times more tightly than the baseline
+(Fig.~\ref{fig:xte}), finishes about five minutes sooner, and completes
+every run; Stanley ran out of time in two. Position error is similar for both, as expected,
+since they share the estimator.
+
+Stopping was tested with 100 runs per trigger at 1.5~m/s (Table~\ref{tab:stops},
+Fig.~\ref{fig:stops}). Link loss stops furthest because the supervisor waits out the 300~ms
+heartbeat window before it acts.
+
+\begin{table}[t]
+\centering
+\caption{Stop distance from 1.5 m/s, 100 runs per trigger (simulation)}
+\label{tab:stops}
+\footnotesize
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Trigger & Mean (m) & p95 (m) & Worst (m) \\
+\midrule
+E-stop & 0.56 & 0.86 & 1.03 \\
+Remote link lost & 0.85 & 1.24 & 1.42 \\
+Navigation hang & 0.67 & 1.00 & 1.17 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{stops.png}
+\caption{Stop distance by trigger: range, mean and 95th percentile.}
+\label{fig:stops}
+\end{figure}
+
+\section{Limitations}\label{sec:limits}
+\textbf{Simulation only.} Every number above comes from a model whose vehicle parameters are
+design targets; it has no slope, wet-grass traction loss or sensor dropouts beyond the canopy.
+
+\textbf{Overconfidence under canopy.} With RTK fixed the mean NEES is 1.80, slightly
+conservative; in float under the canopy it is 4.75, overconfident by about 2.4 times, because
+the float measurement noise is set too low. Since the geofence trusts the reported uncertainty,
+this must be retuned before field use.
+
+\textbf{Double cutting and excursion.} 37.5\% of the cut area is cut twice, mostly where
+headland turns overlap passes, and in turns the body corners pass up to 0.66~m beyond the lawn
+edge, so the keep-in fence must sit at least that far outside it.
+
+\textbf{Certification.} The supervisor is designed toward category 3 but is not certified, and
+its common-cause score is short of PL~d.
+
+\section{Conclusion}
+Furrow shows that a lawn tractor can be retrofitted for supervised autonomous mowing with
+safety that does not depend on the navigation software, and that the safety logic of such a kit
+can be verified exhaustively rather than by example. The next step is measurement: column
+torque, pedal force and hydrostatic lag on a D170, the hardware-in-the-loop bench on the real
+supervisor, and a field season reporting stop distance, coverage and tracking on grass next to
+the simulated values here.
+
+\balance
+\begin{thebibliography}{10}
+\footnotesize
+\bibitem{coulter1992} R.~C. Coulter, ``Implementation of the pure pursuit path tracking algorithm,'' Robotics Institute, Carnegie Mellon University, Tech. Rep. CMU-RI-TR-92-01, 1992.
+\bibitem{hoffmann2007} G.~M. Hoffmann, C.~J. Tomlin, M.~Montemerlo, and S.~Thrun, ``Autonomous automobile trajectory tracking for off-road driving: Controller design, experimental validation and racing,'' in \emph{Proc. American Control Conf.}, 2007, pp. 2296--2301.
+\bibitem{choset2000} H.~Choset, ``Coverage of known spaces: The boustrophedon cellular decomposition,'' \emph{Autonomous Robots}, vol.~9, no.~3, pp. 247--253, 2000.
+\bibitem{dubins1957} L.~E. Dubins, ``On curves of minimal length with a constraint on average curvature, and with prescribed initial and terminal positions and tangents,'' \emph{American Journal of Mathematics}, vol.~79, no.~3, pp. 497--516, 1957.
+\bibitem{thrun2005} S.~Thrun, W.~Burgard, and D.~Fox, \emph{Probabilistic Robotics}. Cambridge, MA: MIT Press, 2005.
+\bibitem{barshalom2001} Y.~Bar-Shalom, X.~R. Li, and T.~Kirubarajan, \emph{Estimation with Applications to Tracking and Navigation}. New York: Wiley, 2001.
+\bibitem{siphash} J.-P. Aumasson and D.~J. Bernstein, ``SipHash: A fast short-input PRF,'' in \emph{Progress in Cryptology, INDOCRYPT 2012}, LNCS vol. 7668, 2012, pp. 489--508.
+\bibitem{rtcm10403} RTCM Special Committee 104, \emph{RTCM Standard 10403.3: Differential GNSS Services, Version 3}, 2016.
+\bibitem{iso13849} ISO 13849-1:2023, \emph{Safety of machinery: Safety-related parts of control systems, Part 1: General principles for design}. Geneva: ISO, 2023.
+\end{thebibliography}
+\end{document}
