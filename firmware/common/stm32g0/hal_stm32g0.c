@@ -14,6 +14,8 @@
 #define CRC_R 0x40023000u
 #define GPIO(port) (0x50000000u + 0x400u * (port))
 #define USART1 0x40013800u
+#define USART2 0x40004400u
+#define LINK_UART USART2
 #define SPI1 0x40013000u
 #define I2C1 0x40005400u
 #define ADC1 0x40012400u
@@ -86,9 +88,9 @@ static void clock_init(void) {
 
 void hal_init(void) {
   clock_init();
-  REG(RCC_IOPENR) |= 7u;                                   /* GPIOA, B, C */
+  REG(RCC_IOPENR) |= 0xFu;                                 /* GPIOA, B, C, D */
   REG(RCC_AHBENR) |= 1u << 12;                             /* CRC */
-  REG(RCC_APBENR1) |= 1u << 21;                            /* I2C1 */
+  REG(RCC_APBENR1) |= (1u << 21) | (1u << 17);            /* I2C1, USART2 */
   REG(RCC_APBENR2) |= (1u << 12) | (1u << 14) | (1u << 20);/* SPI1, USART1, ADC */
 
   /* Outputs low first, then switch to output mode (no glitch high). LoRa NSS/NRST idle high. */
@@ -119,13 +121,13 @@ void hal_init(void) {
   gpio_mode(P_LORA_DIO1, 0, 0);
 
 #ifdef P_LINK_TX
-  /* USART1 */
+  /* USART2 (PA2 TX, PA3 RX, AF1). USART2 clock = PCLK 64 MHz. */
   gpio_mode(P_LINK_TX, 2, 1);
   gpio_mode(P_LINK_RX, 2, 1);
-  REG(USART1 + U_BRR) = (64000000u + LINK_BAUD / 2) / LINK_BAUD;
-  REG(USART1 + U_CR3) = 1u << 12;                        /* OVRDIS: overrun never blocks RX */
-  REG(USART1 + U_CR1) = (1u << 5) | (1u << 3) | (1u << 2) | 1u; /* RXNEIE, TE, RE, UE */
-  REG(NVIC_ISER) = 1u << 27;                             /* USART1 IRQ */
+  REG(LINK_UART + U_BRR) = (64000000u + LINK_BAUD / 2) / LINK_BAUD;
+  REG(LINK_UART + U_CR3) = 1u << 12;                     /* OVRDIS: overrun never blocks RX */
+  REG(LINK_UART + U_CR1) = (1u << 5) | (1u << 3) | (1u << 2) | 1u; /* RXNEIE, TE, RE, UE */
+  REG(NVIC_ISER) = 1u << 28;                             /* USART2 IRQ */
 #endif
 
   /* SPI1 master, mode 0, fPCLK/8 = 8 MHz (SX1262 max 16 MHz), 8-bit, software NSS */
@@ -185,16 +187,16 @@ void SysTick_Handler(void) {
   g_tick = true;
 }
 
-void USART1_IRQHandler(void) {
-  while (REG(USART1 + U_ISR) & (1u << 5)) { /* RXNE */
-    const uint8_t b = (uint8_t)REG(USART1 + U_RDR);
+void USART2_IRQHandler(void) {
+  while (REG(LINK_UART + U_ISR) & (1u << 5)) { /* RXNE */
+    const uint8_t b = (uint8_t)REG(LINK_UART + U_RDR);
     const uint8_t next = (uint8_t)(g_rx_head + 1);
     if (next != g_rx_tail) {
       g_rx[g_rx_head] = b;
       g_rx_head = next;
     }
   }
-  REG(USART1 + U_ICR) = 0xFFFFFFFFu;
+  REG(LINK_UART + U_ICR) = 0xFFFFFFFFu;
 }
 
 bool hal_link_getc(uint8_t* b) {
@@ -206,8 +208,8 @@ bool hal_link_getc(uint8_t* b) {
 
 void hal_link_write(const uint8_t* d, size_t n) {
   for (size_t i = 0; i < n; ++i) {
-    while (!(REG(USART1 + U_ISR) & (1u << 7))) {} /* TXE */
-    REG(USART1 + U_TDR) = d[i];
+    while (!(REG(LINK_UART + U_ISR) & (1u << 7))) {} /* TXE */
+    REG(LINK_UART + U_TDR) = d[i];
   }
 }
 

@@ -27,9 +27,9 @@
 #define P_ARM PIN(0, 3)
 #define P_DEADMAN PIN(0, 11)  /* hold-to-run trigger */
 #define P_PAUSE PIN(0, 12)
-#define P_RESUME PIN(0, 15)
-#define P_LED PIN(1, 5)
-#define P_VIBRATE PIN(1, 8)
+#define P_RESUME PIN(2, 6)
+#define P_LED PIN(1, 8)
+#define P_VIBRATE PIN(1, 9)
 
 #define BOARD_OUTPUT_PINS {P_LED, P_VIBRATE}
 #define BOARD_INPUT_PINS {P_ESTOP_NC, P_ESTOP_NO, P_ARM, P_DEADMAN, P_PAUSE, P_RESUME}

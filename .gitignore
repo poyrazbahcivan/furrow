@@ -10,3 +10,13 @@ out/
 .pio-core/
 .zig-cache/
 pairing_local.c
+.xdg/
+# SKiDL side files (written to the working directory)
+/*.erc
+/*.log
+/*_sklib.py
+# KiCad libraries: fetched by tools/fetch_kicad_libs.sh at a pinned commit
+third_party/kicad-symbols/
+third_party/kicad-footprints/
+# Raw Monte Carlo rows (summaries are committed)
+results/mc_*.jsonl

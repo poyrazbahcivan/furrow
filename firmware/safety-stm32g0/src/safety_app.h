@@ -19,10 +19,11 @@ extern "C" {
 /* Raw pin levels as read (polarity handled here, not by the caller). */
 typedef struct {
   bool estop_a_closed;   /* channel A: NC contact loop, high = closed */
-  bool estop_b_open;     /* channel B: diverse NO contact, high = open (pressed) */
+  bool estop_b_pressed;  /* channel B: diverse NO contact to 3V3 with pull-down, high = closed = pressed */
   bool bumper_pressed;
   bool reset_pressed;
-  bool fb_drive_a, fb_drive_b;
+  bool fb_drive_a;       /* high-side switch A output (mid node) is live */
+  bool fb_drive_b;       /* switch B output (actuator rail) is live: in series, so live only if A and B conduct */
   uint16_t supply_mv;
   int32_t tilt_mdeg;
   bool tilt_valid;       /* accelerometer answered this cycle */
@@ -55,14 +56,22 @@ typedef struct {
   /* Status TX */
   uint16_t tx_seq;
   uint16_t supply_mv, remote_age_ms;
-  fs_outputs_t out;
+  fs_outputs_t out;      /* state machine outputs */
+  fs_outputs_t pins;     /* what is actually driven (drive_b delayed by the weld test) */
+  bool prev_cmd_b;
+  uint8_t weld_test_ms;  /* > 0 while switch B is held open after A closed */
+  uint32_t weld_faults;
 } sa_t;
 
 void sa_init(sa_t* s, const uint8_t key[16], uint32_t remote_id);
 void sa_on_uart_byte(sa_t* s, uint8_t b, uint32_t now_ms);
 /* LoRa packet = one protocol frame without the trailing delimiter. */
 bool sa_on_lora_packet(sa_t* s, const uint8_t* pkt, size_t n, uint32_t now_ms);
-/* 1 kHz tick. Returns the outputs to apply to the pins. */
+/* 1 kHz tick. Returns the outputs to apply to the pins.
+ * Weld test: the two drive switches are in series (A high side, then B). Whenever the state
+ * machine closes them, B is held open for SA_WELD_TEST_MS while A closes; the actuator rail must
+ * stay dead, otherwise B is welded and the supervisor latches FAULT. A weld of A is caught in
+ * every stopped state by the state machine's own feedback check (mid node live while open). */
 const fs_outputs_t* sa_step(sa_t* s, const sa_pins_t* pins, uint32_t now_ms);
 /* Status frame for the ESP32 (call at 50 Hz). Returns frame length. */
 size_t sa_status_frame(sa_t* s, uint8_t* frame);

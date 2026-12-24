@@ -1,10 +1,10 @@
-/* Cortex-M0+ startup and vector table for the STM32G071 (RM0444 table 54). */
+/* Cortex-M0+ startup and vector table for the STM32G071 (RM0444 vector table: USART2 = IRQ 28). */
 #include <stdint.h>
 
 extern uint32_t _sidata[], _sdata[], _edata[], _sbss[], _ebss[], _estack[];
 int main(void);
 void SysTick_Handler(void);
-void USART1_IRQHandler(void);
+void USART2_IRQHandler(void);
 
 void Reset_Handler(void) {
   for (uint32_t *s = _sidata, *d = _sdata; d < _edata;) *d++ = *s++;
@@ -29,7 +29,7 @@ __attribute__((section(".isr_vector"), used)) const vec_t g_vectors[16 + 32] = {
     Default_Handler, /* PendSV */
     SysTick_Handler,
     /* IRQ 0..31 */
-    [16 + 0 ... 16 + 26] = Default_Handler,
-    [16 + 27] = USART1_IRQHandler,
-    [16 + 28 ... 16 + 31] = Default_Handler,
+    [16 + 0 ... 16 + 27] = Default_Handler,
+    [16 + 28] = USART2_IRQHandler,
+    [16 + 29 ... 16 + 31] = Default_Handler,
 };

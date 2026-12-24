@@ -4,6 +4,7 @@
 
 #define SA_DEBOUNCE_MS 5u
 #define SA_TILT_STALE_MS 100u  /* accelerometer silent this long -> treat as tilted (fail safe) */
+#define SA_WELD_TEST_MS 20u    /* < the state machine's 30 ms relay feedback tolerance */
 
 static uint16_t age_ms(bool seen, uint32_t last, uint32_t now) {
   if (!seen) return 0xFFFFu;
@@ -76,7 +77,7 @@ const fs_outputs_t* sa_step(sa_t* s, const sa_pins_t* p, uint32_t now_ms) {
   }
   fs_inputs_t in;
   in.estop_a = p->estop_a_closed;
-  in.estop_b = !p->estop_b_open;
+  in.estop_b = !p->estop_b_pressed;
   in.bumper = s->bumper;
   in.reset_btn = s->reset;
   const uint16_t rage = age_ms(s->remote_seen, s->remote_last_ms, now_ms);
@@ -99,8 +100,23 @@ const fs_outputs_t* sa_step(sa_t* s, const sa_pins_t* p, uint32_t now_ms) {
   in.supply_mv = p->supply_mv;
   s->supply_mv = p->supply_mv;
   s->remote_age_ms = rage;
+  /* The state machine sees "B commanded" during the weld test; its feedback check compares fb_b
+   * with that, and 20 ms of mismatch stays inside its 30 ms tolerance. */
   fs_step(&s->fs, &s->cfg, &in, 1, &s->out);
-  return &s->out;
+  s->pins = s->out;
+  if (s->out.drive_b && !s->prev_cmd_b) s->weld_test_ms = SA_WELD_TEST_MS;
+  s->prev_cmd_b = s->out.drive_b;
+  if (!s->out.drive_b) s->weld_test_ms = 0;
+  if (s->weld_test_ms > 0) {
+    --s->weld_test_ms;
+    s->pins.drive_b = false;
+    s->pins.pedal_hold = s->pins.pto = false; /* nothing moves before the chain is proven */
+    if (p->fb_drive_b) {                      /* rail live with B open: B is welded */
+      s->fs.causes |= FS_F_RELAY_FB;
+      ++s->weld_faults;
+    }
+  }
+  return &s->pins;
 }
 
 size_t sa_status_frame(sa_t* s, uint8_t* frame) {

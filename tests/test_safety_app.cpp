@@ -24,10 +24,11 @@ struct Rig {
   uint32_t remoteCtr = 0;
   bool appMotion = false, appBlades = false, appAlive = true, appFrozen = false;
   bool remoteAlive = true, rEstop = false, rArm = false, rDeadman = false;
+  bool weldA = false, weldB = false;  // simulated welded switch contacts
   Rig() {
     sa_init(&sa, kKey, kRemoteId);
     pins.estop_a_closed = true;
-    pins.estop_b_open = false;
+    pins.estop_b_pressed = false;
     pins.supply_mv = 12800;
     pins.tilt_valid = true;
   }
@@ -60,8 +61,10 @@ struct Rig {
       if (appAlive && now % 20 == 0) sendApp();
       if (remoteAlive && now % 100 == 0) sendRemote(++remoteCtr);
       o = sa_step(&sa, &pins, now);
-      pins.fb_drive_a = o->drive_a;
-      pins.fb_drive_b = o->drive_b;
+      // Series switches: mid node live if A conducts; rail live if A and B conduct.
+      const bool a = o->drive_a || weldA, b = o->drive_b || weldB;
+      pins.fb_drive_a = a;
+      pins.fb_drive_b = a && b;
     }
     return o;
   }
@@ -193,17 +196,17 @@ TEST(estop_channels_and_discrepancy) {
   r.run(300);
   r.pressReset();
   r.pins.estop_a_closed = false;
-  r.pins.estop_b_open = true;  // both channels agree: pressed
+  r.pins.estop_b_pressed = true;  // both channels agree: pressed
   r.run(1);
   CHECK(r.sa.out.state == FS_STOPPED);  // no debounce on the stop path
   r.pins.estop_a_closed = true;
-  r.pins.estop_b_open = false;
+  r.pins.estop_b_pressed = false;
   r.run(10);
   // One channel stuck: discrepancy -> FAULT after 50 ms.
-  r.pins.estop_b_open = true;
+  r.pins.estop_b_pressed = true;
   r.run(60);
   CHECK(r.sa.out.state == FS_FAULT);
-  r.pins.estop_b_open = false;
+  r.pins.estop_b_pressed = false;
   r.pressReset();
   CHECK(r.sa.out.state == FS_FAULT);  // latched until power cycle
 }
@@ -324,6 +327,31 @@ TEST(sx1262_command_stream) {
   }
   CHECK(m.tx[0][0] == 0x80);
   CHECK(iType < iFreq);
+}
+
+TEST(weld_detection_series_switches) {
+  // Healthy arming passes the weld test and closes B after 20 ms.
+  Rig h;
+  h.run(300);
+  h.pressReset();
+  CHECK(h.sa.out.state == FS_ARMED);
+  CHECK(h.sa.pins.drive_b);
+  CHECK(h.sa.weld_faults == 0);
+  // B welded: caught at the next arming, before anything can move.
+  Rig r;
+  r.run(300);
+  r.weldB = true;
+  r.pins.reset_pressed = true;
+  r.run(25);
+  CHECK(r.sa.out.state == FS_FAULT);
+  CHECK(r.sa.out.causes & FS_F_RELAY_FB);
+  CHECK(!r.sa.pins.pedal_hold && !r.sa.pins.pto && !r.sa.pins.drive_a && !r.sa.pins.drive_b);
+  // A welded: caught while stopped (mid node live with A open) within the 30 ms tolerance.
+  Rig q;
+  q.run(300);
+  q.weldA = true;
+  q.run(40);
+  CHECK(q.sa.out.state == FS_FAULT);
 }
 
 TEST(remote_firmware_end_to_end) {
