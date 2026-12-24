@@ -1,0 +1,6 @@
+{
+  "name": "furrow_safety_c",
+  "version": "0.1.0",
+  "description": "Wire protocol shared with the safety MCU. The state machine is compiled too (not run here) so both MCUs always agree on the cause bits.",
+  "build": { "srcFilter": ["+<*.c>"], "includeDir": "." }
+}

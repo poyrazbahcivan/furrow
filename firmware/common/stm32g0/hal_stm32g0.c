@@ -91,16 +91,34 @@ void hal_init(void) {
   REG(RCC_APBENR1) |= 1u << 21;                            /* I2C1 */
   REG(RCC_APBENR2) |= (1u << 12) | (1u << 14) | (1u << 20);/* SPI1, USART1, ADC */
 
-  /* Outputs low first, then switch to output mode (no glitch high). */
-  const uint8_t outs[] = {P_DRIVE_A, P_DRIVE_B, P_PEDAL_HOLD, P_PTO, P_SEAT_EMU, P_BEEPER, P_LED, P_LORA_NSS, P_LORA_NRST};
+  /* Outputs low first, then switch to output mode (no glitch high). LoRa NSS/NRST idle high. */
+  const uint8_t outs[] = BOARD_OUTPUT_PINS;
   for (unsigned i = 0; i < sizeof outs; ++i) {
-    hal_pin_write(outs[i], outs[i] == P_LORA_NSS || outs[i] == P_LORA_NRST);
+    hal_pin_write(outs[i], false);
     gpio_mode(outs[i], 1, 0);
   }
-  const uint8_t ins[] = {P_ESTOP_A, P_ESTOP_B, P_BUMPER, P_RESET, P_FB_A, P_FB_B, P_LORA_BUSY, P_LORA_DIO1};
+  hal_pin_write(P_LORA_NSS, true);
+  hal_pin_write(P_LORA_NRST, true);
+  gpio_mode(P_LORA_NSS, 1, 0);
+  gpio_mode(P_LORA_NRST, 1, 0);
+  const uint8_t ins[] = BOARD_INPUT_PINS;
   for (unsigned i = 0; i < sizeof ins; ++i) gpio_mode(ins[i], 0, 0);
+  /* Internal pull-ups where the board relies on them (buttons to ground on the remote). */
+#ifdef BOARD_PULLUP_PINS
+  {
+    const uint8_t pu[] = BOARD_PULLUP_PINS;
+    for (unsigned i = 0; i < sizeof pu; ++i) {
+      const uint32_t base = GPIO(PIN_PORT(pu[i]));
+      const uint32_t n = PIN_NUM(pu[i]);
+      REG(base + G_PUPDR) = (REG(base + G_PUPDR) & ~(3u << (2 * n))) | (1u << (2 * n));
+    }
+  }
+#endif
   gpio_mode(P_VSENSE, 3, 0);
+  gpio_mode(P_LORA_BUSY, 0, 0);
+  gpio_mode(P_LORA_DIO1, 0, 0);
 
+#ifdef P_LINK_TX
   /* USART1 */
   gpio_mode(P_LINK_TX, 2, 1);
   gpio_mode(P_LINK_RX, 2, 1);
@@ -108,6 +126,7 @@ void hal_init(void) {
   REG(USART1 + U_CR3) = 1u << 12;                        /* OVRDIS: overrun never blocks RX */
   REG(USART1 + U_CR1) = (1u << 5) | (1u << 3) | (1u << 2) | 1u; /* RXNEIE, TE, RE, UE */
   REG(NVIC_ISER) = 1u << 27;                             /* USART1 IRQ */
+#endif
 
   /* SPI1 master, mode 0, fPCLK/8 = 8 MHz (SX1262 max 16 MHz), 8-bit, software NSS */
   gpio_mode(P_LORA_SCK, 2, 0);
@@ -116,12 +135,14 @@ void hal_init(void) {
   REG(SPI1 + 0x04) = (7u << 8) | (1u << 12);             /* CR2: DS = 8 bit, FRXTH */
   REG(SPI1 + 0x00) = (1u << 2) | (2u << 3) | (1u << 8) | (1u << 9) | (1u << 6); /* MSTR, BR=/8, SSI, SSM, SPE */
 
+#ifdef P_I2C_SCL
   /* I2C1, 400 kHz timing for I2CCLK = PCLK = 64 MHz (RM0444 table, verify on bench) */
   gpio_mode(P_I2C_SCL, 2, 6);
   gpio_mode(P_I2C_SDA, 2, 6);
   REG(GPIO(PIN_PORT(P_I2C_SCL)) + G_OTYPER) |= (1u << PIN_NUM(P_I2C_SCL)) | (1u << PIN_NUM(P_I2C_SDA));
   REG(I2C1 + 0x10) = 0x00C12166u;                        /* TIMINGR */
   REG(I2C1 + 0x00) = 1u;                                 /* PE */
+#endif
 
   /* ADC: sync clock PCLK/2, voltage regulator, calibration, channel 0, 39.5-cycle sampling */
   REG(ADC1 + 0x10) = 1u << 30;                           /* CFGR2 CKMODE = PCLK/2 */
@@ -256,4 +277,57 @@ bool hal_flash_crc_ok(void) {
   REG(CRC_R + 0x08) = (1u << 0) | (3u << 5) | (1u << 7); /* RESET, REV_IN = by word, REV_OUT */
   for (const uint32_t* p = __flash_start; p < __crc_word; ++p) REG(CRC_R + 0x00) = *p;
   return (REG(CRC_R + 0x00) ^ 0xFFFFFFFFu) == *__crc_word;
+}
+
+/* ---- Boot-epoch log in the last flash page (2 KiB = 256 double words). Each entry is
+ * {epoch, ~epoch}; the newest valid entry wins. One double-word program per boot, one page erase
+ * every 256 boots: ~10k erase cycles -> 2.5 million boots. */
+#define FLASH_KEYR (FLASH_R + 0x08)
+#define FLASH_SR (FLASH_R + 0x10)
+#define FLASH_CR (FLASH_R + 0x14)
+#define EPOCH_PAGE 63u
+#define EPOCH_ADDR (0x08000000u + EPOCH_PAGE * 2048u)
+
+static void flash_wait(void) {
+  while (REG(FLASH_SR) & (1u << 16)) {} /* BSY1 */
+}
+
+static void flash_unlock(void) {
+  if (REG(FLASH_CR) & (1u << 31)) {
+    REG(FLASH_KEYR) = 0x45670123u;
+    REG(FLASH_KEYR) = 0xCDEF89ABu;
+  }
+}
+
+uint32_t hal_epoch_next(void) {
+  const volatile uint32_t* log = (const volatile uint32_t*)EPOCH_ADDR;
+  uint32_t last = 0;
+  unsigned free_slot = 256;
+  for (unsigned i = 0; i < 256; ++i) {
+    const uint32_t a = log[2 * i], b = log[2 * i + 1];
+    if (a == 0xFFFFFFFFu && b == 0xFFFFFFFFu) {
+      free_slot = i;
+      break;
+    }
+    if ((a ^ b) == 0xFFFFFFFFu && a > last) last = a;
+  }
+  const uint32_t next = last + 1;
+  flash_unlock();
+  flash_wait();
+  REG(FLASH_SR) = 0xFFFFu; /* clear error flags */
+  if (free_slot == 256) {  /* page full: erase, then write at slot 0 */
+    REG(FLASH_CR) = (1u << 1) | (EPOCH_PAGE << 3);
+    REG(FLASH_CR) |= 1u << 16; /* STRT */
+    flash_wait();
+    REG(FLASH_CR) = 0;
+    free_slot = 0;
+  }
+  REG(FLASH_CR) = 1u; /* PG */
+  volatile uint32_t* dst = (volatile uint32_t*)(EPOCH_ADDR + 8u * free_slot);
+  dst[0] = next;
+  dst[1] = ~next;
+  flash_wait();
+  REG(FLASH_CR) = 0;
+  REG(FLASH_CR) |= 1u << 31; /* relock */
+  return next;
 }

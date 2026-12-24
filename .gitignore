@@ -9,3 +9,4 @@ node_modules/
 out/
 .pio-core/
 .zig-cache/
+pairing_local.c

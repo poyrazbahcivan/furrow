@@ -1,0 +1,1 @@
+{ "name": "clipper2", "version": "1.5.4", "description": "Clipper2 polygon offsetting (Boost licence), used by geometry.cpp", "build": { "flags": ["-std=gnu++17"] } }

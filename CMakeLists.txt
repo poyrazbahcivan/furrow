@@ -21,15 +21,16 @@ target_compile_options(furrow_safety PRIVATE -Wall -Wextra -Wconversion $<$<BOOL
 
 set(CORE_SRC core/src/geometry.cpp core/src/dubins.cpp core/src/path.cpp core/src/coverage.cpp
   core/src/ekf.cpp core/src/control.cpp core/src/geofence.cpp core/src/geodesy.cpp core/src/autopilot.cpp
-  core/src/nmea.cpp core/src/mmwave.cpp)
+  core/src/nmea.cpp core/src/mmwave.cpp core/src/mission.cpp)
 add_library(furrow_core STATIC ${CORE_SRC})
 target_include_directories(furrow_core PUBLIC core/include)
 target_link_libraries(furrow_core PUBLIC clipper2 furrow_safety)
 target_compile_options(furrow_core PRIVATE ${FURROW_WARN} $<$<BOOL:${FURROW_WERROR}>:-Werror>)
 
 # Safety MCU firmware logic, compiled for the host (tests/test_safety_app.cpp).
-add_library(furrow_safety_fw STATIC firmware/safety-stm32g0/src/safety_app.c firmware/common/sx1262.c firmware/common/tilt.c)
-target_include_directories(furrow_safety_fw PUBLIC firmware/safety-stm32g0/src firmware/common)
+add_library(furrow_safety_fw STATIC firmware/safety-stm32g0/src/safety_app.c firmware/remote/src/remote_app.c
+  firmware/common/sx1262.c firmware/common/tilt.c)
+target_include_directories(furrow_safety_fw PUBLIC firmware/safety-stm32g0/src firmware/remote/src firmware/common)
 target_link_libraries(furrow_safety_fw PUBLIC furrow_safety)
 target_compile_options(furrow_safety_fw PRIVATE -Wall -Wextra -Wno-unused-parameter $<$<BOOL:${FURROW_WERROR}>:-Werror>)
 
